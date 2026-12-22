@@ -1,0 +1,96 @@
+---
+title: "One brain, many agents: stop re-explaining yourself to every AI tool"
+description: "I use several AI agents. Each one used to start from zero. Here's the shared second brain I built so they all work from the same context — and how you can copy the idea."
+date: 2026-12-19
+kicker: "Workflow · Interactive"
+---
+
+import Callout from '../../components/Callout.astro';
+import AgentStrip from '../../components/AgentStrip.astro';
+import SecondBrainDiagram from '../../components/SecondBrainDiagram.astro';
+import RepoExplorer from '../../components/RepoExplorer.astro';
+import Compare from '../../components/Compare.astro';
+import NotThis from '../../components/NotThis.astro';
+import Quiz from '../../components/Quiz.astro';
+
+<p class="lede">I use several AI agents — each one good at different things. For a long time, there was a stupid problem underneath all of it: every single one started from zero.</p>
+
+<AgentStrip label="The team sharing one notebook" showRoles />
+
+<Callout label="In one line">One private Git repo of plain markdown files — read before work, updated with decisions after, and kept tidy by one chief of staff.</Callout>
+
+## The problem
+
+I'd explain a problem to one agent, make decisions with it, then open another agent the next day and explain everything again. Context lived in scattered chat threads. Decisions got re-made. Work got redone. The more agents I added, the more time I spent being the messenger between them.
+
+If you use more than one AI tool, you probably know this feeling. The tools are smart. The system around them is not.
+
+<SecondBrainDiagram />
+
+## The plain explanation
+
+The fix is boring, and that's why it works: **one shared home for context that every agent reads before working and updates after.**
+
+Mine is a private Git repo full of plain markdown files. No database. No special app. Just text files, versioned with Git, so every change is tracked and nothing is lost if a laptop dies.
+
+One agent — **Monty** — is the chief of staff. Not another specialist, but the one who keeps the notebook tidy: the task list current, the open loops visible, the routine actually running. The other agents are specialists who read the notebook, do their work, and write back what changed.
+
+Tap a file below to see the shape of the notebook and who reads or writes each lane.
+
+<RepoExplorer />
+
+## A real example: day-to-day handoff
+
+Toggle between how switching agents used to feel and what changes once the research and constraints live in the repo.
+
+<Compare
+  a={{
+    label: 'With shared brain',
+    icon: 'after',
+    title: 'Start where you left off',
+    body: 'Day 1 research and decisions live in the folder inside the repo. On Day 2, the next agent reads that folder first. The conversation starts at "here is where we left off" — and preferences like "be concise, plain language, structure first" are already applied without asking.',
+    meta: 'Time spent re-explaining: ~0 minutes.',
+  }}
+  b={{
+    label: 'Without shared brain',
+    icon: 'before',
+    title: 'Ten minutes of copy-paste',
+    body: 'You research an idea with one agent on Day 1, then open a different agent on Day 2 to plan next steps — and spend the first ten minutes hunting through old chat tabs to re-paste the research, constraints, and decisions you already made.',
+    meta: 'Every new agent multiplies the messenger tax.',
+  }}
+/>
+
+## The steps
+
+You don't need my exact setup. The shape is what matters:
+
+1. **Create one private repo** (GitHub is fine) and treat it as the single source of truth. Not a backup — the actual home.
+2. **Write the few files that matter first:** who you are, how you like to work, what you're working on, your open tasks. Short beats complete.
+3. **Give each agent access** — a clone on your machine for coding agents, a deploy key or connector for cloud agents. Read access first if you're cautious; write access once you trust the loop.
+4. **Set one rule for every agent:** read the notebook before substantive work, append what changed after. Decisions, not transcripts.
+5. **Pick one chief of staff.** One agent (or you) owns tidiness: tasks, routine, open loops. Without an owner, the notebook rots.
+6. **Add structure only when it hurts.** Search, databases, fancy gateways — later, when plain files actually slow you down. Not before.
+
+## Common mistakes
+
+<NotThis items={[
+  { title: 'Not raw transcripts', body: 'Chat logs are noise. What future-you needs is: what we decided, why, and what is next.' },
+  { title: 'Not a free-for-all', body: 'Shared does not mean chaotic. Give each agent a lane to write to, and let the chief of staff consolidate.' },
+  { title: 'Not a fancy tool first', body: 'A perfect taxonomy or vector database with no real notes helps nobody. Start with four plain files today.' },
+]} />
+
+One hard security rule alongside those: **never put secrets in the repo.** Passwords, tokens, and API keys never go in the notebook — use each platform's proper connection flow instead.
+
+## Check yourself
+
+<Quiz
+  question="You just finished a 40-minute brainstorming chat with one agent and want another agent to pick up tomorrow. What should go into the shared repo?"
+  options={[
+    { text: 'Paste the entire 40-minute chat transcript so nothing is missed.' },
+    { text: 'Write a short summary: what was decided, why, and the next concrete step.', ok: true },
+    { text: 'Wait until you set up a vector database to index all your chats.' },
+  ]}
+  why="Decisions beat transcripts. Short, distilled markdown keeps every agent fast and focused — and plain files work today without waiting for extra infrastructure."
+/>
+
+<p class="takeaway">Your agents don't need to be smarter. They need to stop starting from zero. One shared notebook, plain text, versioned, with one owner keeping it tidy — build that first, and every new agent becomes useful on day one instead of day thirty.</p>

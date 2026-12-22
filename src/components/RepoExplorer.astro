@@ -1,0 +1,100 @@
+---
+// Interactive file-tree explorer showing the shape of a shared markdown second brain.
+// All sample content is generic and illustrative.
+import ToolIcon from './ToolIcon.astro';
+
+const files = [
+  {
+    path: 'profile.md',
+    type: 'file',
+    reads: 'All agents',
+    writes: 'You + Monty',
+    why: 'Written once so you never repeat "be concise, plain language, structure before discussion" in every new chat.',
+    snippet: `# How I work
+- Plain language, short paragraphs, structure first.
+- Show trade-offs before picking a tool.
+- Never commit secrets or tokens to this repo.`,
+  },
+  {
+    path: 'memory/decisions.md',
+    type: 'file',
+    reads: 'All agents',
+    writes: 'Specialists append · Monty distills',
+    why: 'Stores decisions and reasons — not raw chat transcripts. Stops you from re-debating the same choice next week.',
+    snippet: `## 2026-12-18 · Static site over dynamic CMS
+- Decision: Use Astro + plain markdown files.
+- Why: Zero database to maintain, easy for any agent to edit.
+- Revisit if: We need user accounts.`,
+  },
+  {
+    path: 'tasks/open.md',
+    type: 'file',
+    reads: 'All agents',
+    writes: 'Monty (owner)',
+    why: 'One live list of open loops and waiting-on items. Having one owner keeps it from turning into a graveyard.',
+    snippet: `# Open loops
+- [x] Wire coding agents to read profile.md first
+- [ ] Draft next teaching essay
+- [ ] Review weekly notes every Sunday`,
+  },
+  {
+    path: 'projects/idea-a/',
+    type: 'folder',
+    reads: 'Assigned specialist',
+    writes: 'Specialist in its lane',
+    why: 'One folder per effort with research, constraints, and next steps. The next agent starts at "where we left off."',
+    snippet: `projects/idea-a/
+├── brief.md       # problem & target user
+├── research.md    # notes from day 1
+└── next-steps.md  # handoff for day 2`,
+  },
+  {
+    path: 'wiki/README.md',
+    type: 'file',
+    reads: 'All agents',
+    writes: 'Monty (distilled)',
+    why: 'Short summaries of what actually matters, so agents read a crisp page instead of digging through fifty old notes.',
+    snippet: `# Distilled knowledge
+- Writing style guide → wiki/voice.md
+- Agent read/write lanes → wiki/lanes.md
+- Tooling notes → wiki/stack.md`,
+  },
+];
+---
+<div class="repo-explorer" data-repo-explorer>
+  <div class="repo-tree" role="group" aria-label="Second brain repository files">
+    <div class="repo-root">second-brain/</div>
+    {files.map((f, i) => (
+      <button type="button" class="repo-btn" aria-pressed={i === 0 ? 'true' : 'false'} data-file={i}>
+        <ToolIcon name={f.type} size={15} />
+        <span>{f.path}</span>
+      </button>
+    ))}
+  </div>
+  <div>
+    {files.map((f, i) => (
+      <div data-file-panel={i} hidden={i !== 0}>
+        <div class="repo-preview-head">
+          <span class="repo-path">{f.path}</span>
+          <div class="repo-lanes">
+            <span class="lane-badge">Reads: {f.reads}</span>
+            <span class="lane-badge is-owner">Writes: {f.writes}</span>
+          </div>
+        </div>
+        <pre class="repo-snippet">{f.snippet}</pre>
+        <p class="repo-why">{f.why}</p>
+      </div>
+    ))}
+  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-repo-explorer]').forEach((root) => {
+    const buttons = root.querySelectorAll('button[data-file]');
+    const panels = root.querySelectorAll('[data-file-panel]');
+    buttons.forEach((btn) => btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.file);
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      panels.forEach((p) => { p.hidden = Number(p.dataset.filePanel) !== i; });
+    }));
+  });
+</script>

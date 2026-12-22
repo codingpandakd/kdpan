@@ -11,10 +11,26 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} description={post.data.description} ogImage={`/og/${post.id}.png`}>
+  <div class="read-progress" aria-hidden="true"><i data-read-progress></i></div>
   <article>
+    {post.data.kicker && <p class="kicker article-kicker">{post.data.kicker}</p>}
     <h1>{post.data.title}</h1>
     <p class="meta">by kdpan</p>
     <Content />
     <p class="muted" style="margin-top:3rem"><a href="/writing/">← All writing</a></p>
   </article>
+  <script>
+    const bar = document.querySelector('[data-read-progress]');
+    if (bar) {
+      const update = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct + '%';
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+      update();
+    }
+  </script>
 </Base>

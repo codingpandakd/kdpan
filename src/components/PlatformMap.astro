@@ -1,0 +1,127 @@
+---
+// Interactive 8-layer architecture map for "The agent platform of 2027".
+// Clicking any layer highlights it and syncs with the Stepper below via `group`.
+const { group = 'platform-2027' } = Astro.props;
+---
+<figure class="arch-figure" data-arch-map data-group={group}>
+  <svg viewBox="0 0 680 348" role="img" aria-label="Interactive 8-layer diagram of the 2027 agent platform">
+    <!-- Subtle band labels -->
+    <text x="14" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#6f6e69">HUMAN SURFACE</text>
+    <text x="14" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#6f6e69">ORCHESTRATION &amp; SIGNALS</text>
+    <text x="14" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#6f6e69">RUNTIME &amp; STORAGE</text>
+
+    <!-- Connector lines (thin, restrained) -->
+    <g stroke="#cecdc3" stroke-width="1.25" fill="none">
+      <!-- Inbox <-> Agents -->
+      <path d="M170 92 V114 H340 V148" />
+      <!-- Apps <-> Workflows -->
+      <path d="M510 92 V148" />
+      <!-- Listeners -> Agents -->
+      <path d="M116 212 V266" />
+      <!-- Sessions -> Agents -->
+      <path d="M340 212 V266" />
+      <!-- Workflows -> Agents -->
+      <path d="M564 212 V236 H340" />
+      <!-- Agents -> Computers & Filesystem -->
+      <path d="M226 298 H258" />
+      <path d="M422 298 H454" />
+    </g>
+
+    <!-- Band 1: Human surface (05 Inbox, 08 Apps & views) -->
+    <g class="arch-node" data-node="4" role="button" tabindex="0" aria-pressed="false">
+      <rect x="14" y="30" width="312" height="62" rx="10" />
+      <text class="arch-num" x="30" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">05</text>
+      <text x="54" y="54" font-family="Newsreader Variable, Georgia, serif" font-size="16" font-weight="500">The inbox</text>
+      <text class="arch-sub" x="30" y="75" font-size="12">Review, approve &amp; escalate in one place</text>
+    </g>
+
+    <g class="arch-node" data-node="7" role="button" tabindex="0" aria-pressed="false">
+      <rect x="354" y="30" width="312" height="62" rx="10" />
+      <text class="arch-num" x="370" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">08</text>
+      <text x="394" y="54" font-family="Newsreader Variable, Georgia, serif" font-size="16" font-weight="500">Apps &amp; views</text>
+      <text class="arch-sub" x="370" y="75" font-size="12">Canvases, panels &amp; sheets shaped per team</text>
+    </g>
+
+    <!-- Band 2: Orchestration & signals (06 Listeners, 04 Sessions, 07 Workflows) -->
+    <g class="arch-node" data-node="5" role="button" tabindex="0" aria-pressed="false">
+      <rect x="14" y="148" width="204" height="64" rx="10" />
+      <text class="arch-num" x="28" y="172" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">06</text>
+      <text x="50" y="172" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Listeners &amp; monitors</text>
+      <text class="arch-sub" x="28" y="193" font-size="11.5">Business events wake agents</text>
+    </g>
+
+    <g class="arch-node" data-node="3" role="button" tabindex="0" aria-pressed="false">
+      <rect x="238" y="148" width="204" height="64" rx="10" />
+      <text class="arch-num" x="252" y="172" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">04</text>
+      <text x="274" y="172" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Sessions ≠ chats</text>
+      <text class="arch-sub" x="252" y="193" font-size="11.5">Many sessions per thread</text>
+    </g>
+
+    <g class="arch-node" data-node="6" role="button" tabindex="0" aria-pressed="false">
+      <rect x="462" y="148" width="204" height="64" rx="10" />
+      <text class="arch-num" x="476" y="172" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">07</text>
+      <text x="498" y="172" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Workflows</text>
+      <text class="arch-sub" x="476" y="193" font-size="11.5">Long jobs agents operate</text>
+    </g>
+
+    <!-- Band 3: Runtime & storage (01 Agents, 02 Computers, 03 Shared filesystem) -->
+    <g class="arch-node" data-node="0" role="button" tabindex="0" aria-pressed="true">
+      <rect x="14" y="266" width="212" height="64" rx="10" />
+      <text class="arch-num" x="28" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#1d7a4f">01</text>
+      <text x="50" y="290" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Agents as actors</text>
+      <text class="arch-sub" x="28" y="311" font-size="11.5">Isolated runtimes, own tools</text>
+    </g>
+
+    <g class="arch-node" data-node="1" role="button" tabindex="0" aria-pressed="false">
+      <rect x="258" y="266" width="164" height="64" rx="10" />
+      <text class="arch-num" x="272" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">02</text>
+      <text x="294" y="290" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Computers</text>
+      <text class="arch-sub" x="272" y="311" font-size="11.5">Checkpoint sandboxes</text>
+    </g>
+
+    <g class="arch-node" data-node="2" role="button" tabindex="0" aria-pressed="false">
+      <rect x="454" y="266" width="212" height="64" rx="10" />
+      <text class="arch-num" x="468" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">03</text>
+      <text x="490" y="290" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Shared filesystem</text>
+      <text class="arch-sub" x="468" y="311" font-size="11.5">Permissioned cloud files</text>
+    </g>
+  </svg>
+  <figcaption>
+    All eight layers in one map. Click any block — or step through the list below — to inspect what it owns.
+  </figcaption>
+</figure>
+<script>
+  document.querySelectorAll('[data-arch-map]').forEach((root) => {
+    const nodes = Array.from(root.querySelectorAll('[data-node]'));
+    const group = root.dataset.group;
+
+    const highlight = (index, broadcast = true) => {
+      nodes.forEach((n) => {
+        const active = Number(n.dataset.node) === index;
+        n.setAttribute('aria-pressed', String(active));
+      });
+      if (broadcast && group) {
+        window.dispatchEvent(new CustomEvent('kdpan:step', { detail: { group, index, source: root } }));
+      }
+    };
+
+    nodes.forEach((node) => {
+      const idx = Number(node.dataset.node);
+      node.addEventListener('click', () => highlight(idx));
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          highlight(idx);
+        }
+      });
+    });
+
+    if (group) {
+      window.addEventListener('kdpan:step', (e) => {
+        if (e.detail && e.detail.group === group && e.detail.source !== root) {
+          highlight(e.detail.index, false);
+        }
+      });
+    }
+  });
+</script>

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AgentStrip from '../components/AgentStrip.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft))
@@ -13,11 +14,13 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
     and teach what I learn along the way.
   </p>
   <p>
-    Right now I'm wiring several agents — Claude, Codex, Antigravity, Kilo Code,
-    and Monty, my chief-of-staff agent — into one shared "second brain", so they
+    Right now I'm wiring several agents into one shared "second brain", so they
     all work from the same context instead of starting from zero every time.
     I'm also validating product ideas before building them.
   </p>
+
+  <AgentStrip label="Agents sharing one context" />
+
   <p>
     This site is where the full writing lives. Shorter versions go to X,
     LinkedIn, and Substack — write once, publish in many places.
@@ -27,11 +30,12 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
   <ul class="plain">
     {posts.map((post) => (
       <li>
+        {post.data.kicker && <div class="item-kicker">{post.data.kicker}</div>}
         <div class="item-title"><a href={`/writing/${post.id}/`}>{post.data.title}</a></div>
         <p class="muted">{post.data.description}</p>
       </li>
     ))}
   </ul>
-  <p><a href="/writing/">All writing →</a></p>
+  <p style="margin-top:1.25rem"><a href="/writing/">All writing →</a></p>
 
 </Base>
