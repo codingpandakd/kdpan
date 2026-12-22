@@ -1,7 +1,7 @@
 ---
 // Floating bottom-right interactive plush companion powered by @meowsora/bloub (PlushBot).
-// Features real plush fur texture, cursor-following eyes, mood cycling, shape morphing,
-// gravity drop with squishy bounce + "wheee!" speech bubble, optional Web Audio, and minimize pill.
+// Floats directly on the page (no card/box border) with cursor-following eyes, mood cycling,
+// shape morphing, gravity drop with squishy bounce + audible Web Audio whistle/boing, and minimize pill.
 ---
 <aside class="panda-dock" data-plush-companion aria-label="Interactive plush companion">
   <button
@@ -16,7 +16,7 @@
     <span>buddy</span>
   </button>
 
-  <div class="panda-card" data-plush-card>
+  <div class="panda-wrap" data-plush-card>
     <div class="panda-drop-wrap" data-plush-dropper>
       <span class="panda-bubble" data-plush-bubble hidden aria-hidden="true">wheee!</span>
       <button
@@ -94,20 +94,19 @@
   .panda-dock {
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    bottom: 0.85rem;
     z-index: 35;
     user-select: none;
   }
 
-  .panda-card {
+  .panda-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
-    background: var(--bg, #fffcf0);
-    border: 1px solid var(--line, #e6e4d9);
-    border-radius: 16px;
-    padding: 0.45rem 0.6rem 0.5rem;
+    gap: 0.2rem;
+    background: transparent;
+    border: none;
+    padding: 0;
   }
 
   .panda-drop-wrap {
@@ -135,20 +134,19 @@
   .panda-stage {
     appearance: none;
     background: transparent;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    padding: 0.15rem 0.45rem;
+    border: none;
+    padding: 0;
     cursor: pointer;
-    min-width: 96px;
+    min-width: 92px;
     min-height: 92px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.15s ease;
+    transition: transform 0.15s ease;
   }
 
   .panda-stage:hover {
-    background: var(--surface, #f2f0e5);
+    transform: translateY(-2px);
   }
 
   .plush-mount {
@@ -164,15 +162,14 @@
   .panda-minimized-pill:focus-visible {
     outline: 2px solid var(--accent, #1d7a4f);
     outline-offset: 2px;
+    border-radius: 999px;
   }
 
   .panda-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0 0.1rem;
+    justify-content: center;
+    gap: 0.45rem;
   }
 
   .panda-status {
@@ -186,7 +183,7 @@
   .panda-controls {
     display: inline-flex;
     align-items: center;
-    gap: 0.22rem;
+    gap: 0.2rem;
   }
 
   .panda-ico-btn {
@@ -194,11 +191,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: 999px;
-    border: 1px solid var(--line, #e6e4d9);
-    background: var(--bg, #fffcf0);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--muted, #6f6e69);
     cursor: pointer;
     padding: 0;
@@ -213,15 +210,15 @@
 
   .panda-ico-btn[aria-pressed="true"] .ico-off { display: none; }
   .panda-ico-btn[aria-pressed="false"] .ico-on { display: none; }
-  .panda-ico-btn[aria-pressed="false"] { opacity: 0.6; }
+  .panda-ico-btn[aria-pressed="false"] { opacity: 0.55; }
 
   .panda-minimized-pill {
     appearance: none;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    min-height: 40px;
-    padding: 0.35rem 0.8rem;
+    min-height: 36px;
+    padding: 0.3rem 0.75rem;
     border-radius: 999px;
     border: 1px solid var(--line, #e6e4d9);
     background: var(--bg, #fffcf0);
@@ -232,8 +229,8 @@
   }
 
   .pill-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 999px;
     background: var(--accent, #1d7a4f);
   }
@@ -244,7 +241,7 @@
   }
 
   .panda-minimized-pill[hidden],
-  .panda-card[hidden] {
+  .panda-wrap[hidden] {
     display: none;
   }
 
@@ -262,7 +259,7 @@
   }
 
   @media (max-width: 640px) {
-    .panda-dock { right: 0.65rem; bottom: 0.65rem; }
+    .panda-dock { right: 0.65rem; bottom: 0.6rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -293,54 +290,71 @@
   const HIDE_KEY = 'kdpan:panda-hidden';
   let audioCtx = null;
 
-  function getAudioCtx() {
+  async function getRunningAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
+    if (audioCtx.state === 'suspended') {
+      try {
+        await audioCtx.resume();
+      } catch {
+        return null;
+      }
+    }
+    return audioCtx.state === 'running' ? audioCtx : null;
   }
 
-  function playSound(kind) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
+  // Unlock AudioContext on first user interaction anywhere on the page
+  const unlockAudio = () => {
+    getRunningAudioCtx();
+    window.removeEventListener('pointerdown', unlockAudio);
+    window.removeEventListener('keydown', unlockAudio);
+  };
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('keydown', unlockAudio, { passive: true });
 
-    const chime = (freq, start, dur, vol = 0.075, type = 'sine', endFreq = null) => {
+  async function playSound(kind) {
+    const ctx = await getRunningAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.01;
+
+    const chime = (freq, start, dur, vol = 0.16, type = 'sine', endFreq = null) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, start);
       if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(vol, start + 0.018);
+      gain.gain.linearRampToValueAtTime(vol, start + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + dur + 0.02);
+      osc.stop(start + dur + 0.03);
     };
 
     if (kind === 'fall') {
-      chime(980, now, 0.56, 0.075, 'sine', 330);
-      chime(185, now + 0.60, 0.14, 0.09, 'triangle', 120);
-      chime(330, now + 0.72, 0.12, 0.06, 'sine', 490);
+      // Clear playful descending "wheee!" whistle + squishy landing boing + happy pop
+      chime(1120, now, 0.56, 0.2, 'sine', 310);
+      chime(560, now, 0.52, 0.08, 'triangle', 180);
+      chime(175, now + 0.58, 0.16, 0.22, 'triangle', 110);
+      chime(290, now + 0.68, 0.15, 0.15, 'sine', 540);
     } else if (kind === 'wink') {
-      chime(659.25, now, 0.09, 0.07, 'sine', 880);
-      chime(880, now + 0.09, 0.13, 0.065, 'triangle', 1046.5);
+      chime(659.25, now, 0.1, 0.15, 'sine', 880);
+      chime(880, now + 0.09, 0.14, 0.14, 'triangle', 1046.5);
     } else if (kind === 'think') {
-      chime(440, now, 0.09, 0.055, 'triangle');
-      chime(523.25, now + 0.11, 0.09, 0.055, 'triangle');
-      chime(587.33, now + 0.22, 0.12, 0.055, 'triangle');
+      chime(440, now, 0.09, 0.12, 'triangle');
+      chime(523.25, now + 0.11, 0.09, 0.12, 'triangle');
+      chime(587.33, now + 0.22, 0.12, 0.12, 'triangle');
     } else if (kind === 'morph') {
-      chime(392, now, 0.11, 0.065, 'sine', 659.25);
-      chime(659.25, now + 0.1, 0.14, 0.065, 'triangle', 783.99);
+      chime(392, now, 0.11, 0.14, 'sine', 659.25);
+      chime(659.25, now + 0.1, 0.14, 0.14, 'triangle', 783.99);
     } else if (kind === 'nap') {
-      chime(440, now, 0.16, 0.055, 'sine', 349.23);
-      chime(329.63, now + 0.15, 0.22, 0.045, 'sine', 293.66);
+      chime(440, now, 0.18, 0.12, 'sine', 349.23);
+      chime(329.63, now + 0.16, 0.24, 0.1, 'sine', 293.66);
     } else {
-      chime(587.33, now, 0.09, 0.07, 'sine', 698.46);
-      chime(698.46, now + 0.09, 0.09, 0.07, 'sine', 880);
+      chime(587.33, now, 0.1, 0.15, 'sine', 698.46);
+      chime(698.46, now + 0.09, 0.11, 0.15, 'sine', 880);
     }
   }
 
@@ -415,7 +429,7 @@
 
       setTimeout(() => {
         if (bubble) bubble.textContent = 'boing!';
-      }, 620);
+      }, 600);
 
       dropTimer = setTimeout(() => {
         if (dropper) dropper.classList.remove('is-falling');
@@ -426,8 +440,9 @@
       }, 1250);
     };
 
+    // Entrance drop on Home page (attempts sound if browser allows autoplay after navigation)
     if (!hidden && !reduced && window.location.pathname === '/') {
-      setTimeout(() => triggerGravityDrop(false), 320);
+      setTimeout(() => triggerGravityDrop(true), 320);
     }
 
     if (dropBtn) dropBtn.addEventListener('click', () => triggerGravityDrop(true));
