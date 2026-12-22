@@ -53,20 +53,10 @@ const canonical = new URL(path, Astro.site);
       </div>
     </main>
     <footer class="site">
-      <div class="wrap footer-row">
+      <div class="wrap">
         <p>kdpan — building with AI agents in public. <a href="https://github.com/codingpandakd">GitHub</a></p>
-        <PandaCompanion />
       </div>
     </footer>
-    <style>
-      .footer-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        flex-wrap: wrap;
-      }
-      .footer-row p { margin: 0; }
-    </style>
+    <PandaCompanion />
   </body>
 </html>
