@@ -36,6 +36,10 @@ Articles are `.md` by default; use `.mdx` when an article needs components.
   not just averages, graphical abstract = one comparison + its qualification,
   never rely on colour alone, caption + alt text, verify numbers vs source
 - Not for articles: Oil Motion (paid AI-video; later product hero only),
+  Stageshow (benjitaylor/skills; faux product-UI stills/animated demos in
+  React — park for product landing pages when a product is public and the
+  owner approves showing it; borrow its restraint/poster-frame/motion-with-
+  a-cause rules for any demo visual),
   Base UI/shadcn as foundation (borrow a primitive only for a hard widget)
 - Owner explanations: answer-me-with-html skill (installed for Monty at
   `~/workspace/custom-skills/answer-me-with-html`, owner-approved 2026-12-22)
