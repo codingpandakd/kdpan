@@ -1,153 +1,55 @@
 ---
-// Floating bottom-right baby panda companion (visible on all pages without scrolling).
-// Features a playful gravity drop with squishy bounce + "wheee!" speech bubble,
-// 4 clickable plushy moods, optional soft Web Audio sounds, and a minimize toggle.
+// Floating bottom-right interactive plush companion powered by @meowsora/bloub (PlushBot).
+// Features real plush fur texture, cursor-following eyes, mood cycling, shape morphing,
+// gravity drop with squishy bounce + "wheee!" speech bubble, optional Web Audio, and minimize pill.
 ---
-<aside class="panda-dock" data-panda-companion data-mood="nap" aria-label="Interactive baby panda companion">
+<aside class="panda-dock" data-plush-companion aria-label="Interactive plush companion">
   <button
     type="button"
     class="panda-minimized-pill"
-    data-panda-restore
+    data-plush-restore
     hidden
-    aria-label="Show baby panda companion"
-    title="Bring back baby panda"
+    aria-label="Show plush companion"
+    title="Bring back plush buddy"
   >
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="13" cy="13" r="8" fill="#100f0f" />
-      <circle cx="35" cy="13" r="8" fill="#100f0f" />
-      <ellipse cx="24" cy="27" rx="17" ry="15" fill="#fffcf0" stroke="#100f0f" stroke-width="2.6" />
-      <ellipse cx="17" cy="25" rx="4.2" ry="5.2" fill="#100f0f" transform="rotate(-18 17 25)" />
-      <ellipse cx="31" cy="25" rx="4.2" ry="5.2" fill="#100f0f" transform="rotate(18 31 25)" />
-      <circle cx="17.6" cy="24.4" r="1.5" fill="#fffcf0" />
-      <circle cx="30.4" cy="24.4" r="1.5" fill="#fffcf0" />
-      <ellipse cx="24" cy="32.5" rx="3" ry="2.1" fill="#100f0f" />
-    </svg>
-    <span>panda</span>
+    <span class="pill-dot" aria-hidden="true"></span>
+    <span>buddy</span>
   </button>
 
-  <div class="panda-card" data-panda-card>
-    <div class="panda-drop-wrap" data-panda-dropper>
-      <span class="panda-bubble" data-panda-bubble hidden aria-hidden="true">wheee!</span>
+  <div class="panda-card" data-plush-card>
+    <div class="panda-drop-wrap" data-plush-dropper>
+      <span class="panda-bubble" data-plush-bubble hidden aria-hidden="true">wheee!</span>
       <button
         type="button"
         class="panda-stage"
-        data-panda-trigger
-        aria-label="Baby panda companion — click to play"
-        title="Tap the baby panda"
+        data-plush-trigger
+        aria-label="Plush companion — click to change mood"
+        title="Tap to change mood"
       >
-        <svg
-          class="panda-svg"
-          viewBox="0 0 164 92"
-          width="156"
-          height="88"
-          role="img"
-          aria-hidden="true"
-        >
-          <!-- Quiet ground line & tiny bamboo grass tuft -->
-          <line x1="10" y1="82" x2="154" y2="82" stroke="var(--line, #e6e4d9)" stroke-width="1.5" stroke-linecap="round" />
-          <path d="M20 82 C19 76, 16 73, 14 71 M22 82 C23 75, 26 72, 28 70" stroke="var(--accent, #1d7a4f)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.65" />
-          <path d="M140 82 C139 77, 137 74, 135 72 M142 82 C144 76, 146 74, 148 72" stroke="var(--accent, #1d7a4f)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.65" />
-
-          <!-- Flat warm ground shadow -->
-          <ellipse class="panda-shadow" cx="82" cy="82" rx="26" ry="3.2" fill="var(--line, #e6e4d9)" />
-
-          <!-- Main baby panda character group -->
-          <g class="panda-actor">
-            <ellipse class="panda-body" cx="82" cy="62" rx="21" ry="17" fill="#ffffff" stroke="#100f0f" stroke-width="2.2" />
-            <path d="M63 55 C71 49, 93 49, 101 55 C99 62, 65 62, 63 55 Z" fill="#100f0f" />
-            <ellipse cx="69" cy="77" rx="7" ry="5.2" fill="#100f0f" />
-            <ellipse cx="95" cy="77" rx="7" ry="5.2" fill="#100f0f" />
-            <circle cx="69" cy="77.5" r="2" fill="#fffcf0" opacity="0.55" />
-            <circle cx="95" cy="77.5" r="2" fill="#fffcf0" opacity="0.55" />
-
-            <g class="paw-left">
-              <ellipse cx="61" cy="61" rx="6.2" ry="4.8" fill="#100f0f" transform="rotate(-24 61 61)" />
-            </g>
-            <g class="paw-right">
-              <ellipse cx="103" cy="61" rx="6.2" ry="4.8" fill="#100f0f" transform="rotate(24 103 61)" />
-            </g>
-
-            <g class="panda-head">
-              <circle cx="63" cy="23" r="8" fill="#100f0f" />
-              <circle cx="101" cy="23" r="8" fill="#100f0f" />
-              <ellipse cx="82" cy="39" rx="24" ry="20.5" fill="#ffffff" stroke="#100f0f" stroke-width="2.2" />
-
-              <ellipse cx="72" cy="38.5" rx="6" ry="7.1" fill="#100f0f" transform="rotate(-16 72 38.5)" />
-              <ellipse cx="92" cy="38.5" rx="6" ry="7.1" fill="#100f0f" transform="rotate(16 92 38.5)" />
-
-              <!-- Eyes: open (wave / roll / fall) -->
-              <g class="eyes-open">
-                <circle cx="73" cy="37.5" r="2.2" fill="#ffffff" />
-                <circle cx="71" cy="40" r="0.85" fill="#ffffff" />
-                <circle cx="91" cy="37.5" r="2.2" fill="#ffffff" />
-                <circle cx="93" cy="40" r="0.85" fill="#ffffff" />
-              </g>
-
-              <!-- Eyes: happy arcs (munch) -->
-              <g class="eyes-happy">
-                <path d="M69 39 Q72 35.4 75 39" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" />
-                <path d="M89 39 Q92 35.4 95 39" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" />
-              </g>
-
-              <!-- Eyes: sleepy closed (nap) -->
-              <g class="eyes-sleepy">
-                <path d="M69 39.5 Q72 42 75 39.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none" />
-                <path d="M89 39.5 Q92 42 95 39.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none" />
-              </g>
-
-              <!-- Soft blush cheeks -->
-              <ellipse cx="64.5" cy="45" rx="3.6" ry="2" fill="#e8a598" opacity="0.65" />
-              <ellipse cx="99.5" cy="45" rx="3.6" ry="2" fill="#e8a598" opacity="0.65" />
-
-              <!-- Nose & mouth -->
-              <ellipse cx="82" cy="45" rx="3.2" ry="2.2" fill="#100f0f" />
-              <path class="mouth-calm" d="M78.8 48.8 Q82 51.4 85.2 48.8" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round" fill="none" />
-              <ellipse class="mouth-munch" cx="82" cy="49.8" rx="3" ry="2.3" fill="#100f0f" />
-              <ellipse class="mouth-wow" cx="82" cy="50.4" rx="2.6" ry="3.2" fill="#100f0f" />
-            </g>
-
-            <!-- Bamboo stalk (munch mode) -->
-            <g class="prop-bamboo">
-              <line x1="93" y1="66" x2="116" y2="37" stroke="#1d7a4f" stroke-width="3.8" stroke-linecap="round" />
-              <line x1="100" y1="57" x2="103" y2="59.5" stroke="#fffcf0" stroke-width="1.3" />
-              <line x1="108" y1="47" x2="111" y2="49.5" stroke="#fffcf0" stroke-width="1.3" />
-              <path d="M112 42 C118 38, 123 40, 121 45 C117 47, 113 45, 112 42 Z" fill="#1d7a4f" />
-              <path d="M108 45 C106 38, 110 33, 114 36 C114 40, 111 44, 108 45 Z" fill="#1d7a4f" />
-            </g>
-          </g>
-
-          <!-- Floating sleep Zzz (nap) -->
-          <g class="fx-zzz" fill="var(--muted, #6f6e69)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">
-            <text class="z1" x="110" y="27" font-size="11">z</text>
-            <text class="z2" x="119" y="19" font-size="13">z</text>
-            <text class="z3" x="130" y="12" font-size="10">z</text>
-          </g>
-
-          <!-- Crunch sparkles (munch) -->
-          <g class="fx-munch" stroke="#1d7a4f" stroke-width="1.6" stroke-linecap="round" fill="none">
-            <line x1="95" y1="29" x2="98" y2="24" />
-            <line x1="101" y1="32" x2="106" y2="29" />
-          </g>
-
-          <!-- Happy sprout (wave) -->
-          <g class="fx-happy">
-            <path d="M82 14 C82 9, 77 6, 74 8 C74 12, 78 14, 82 14 Z" fill="#1d7a4f" />
-            <path d="M82 14 C82 9, 87 6, 90 8 C90 12, 86 14, 82 14 Z" fill="#1d7a4f" />
-            <line x1="82" y1="14" x2="82" y2="19" stroke="#1d7a4f" stroke-width="1.6" stroke-linecap="round" />
-          </g>
-        </svg>
+        <div class="plush-mount" data-plush-mount></div>
       </button>
     </div>
 
     <div class="panda-bar">
-      <span class="panda-status" data-panda-status aria-live="polite">lazing · tap me</span>
+      <span class="panda-status" data-plush-status aria-live="polite">curious · tap me</span>
       <div class="panda-controls">
         <button
           type="button"
           class="panda-ico-btn"
-          data-panda-drop
-          aria-label="Drop panda from top of screen"
-          title="Drop panda from top!"
+          data-plush-morph
+          aria-label="Switch plush shape"
+          title="Morph plush shape"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="panda-ico-btn"
+          data-plush-drop
+          aria-label="Drop plush buddy from top of screen"
+          title="Drop from top!"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="4" x2="12" y2="19" />
@@ -157,9 +59,9 @@
         <button
           type="button"
           class="panda-ico-btn"
-          data-panda-sound
+          data-plush-sound
           aria-pressed="true"
-          aria-label="Toggle panda sound effects"
+          aria-label="Toggle sound effects"
           title="Sound on (click to mute)"
         >
           <svg class="ico-on" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -175,8 +77,8 @@
         <button
           type="button"
           class="panda-ico-btn"
-          data-panda-hide
-          aria-label="Minimize baby panda"
+          data-plush-hide
+          aria-label="Minimize plush companion"
           title="Minimize"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -201,11 +103,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.25rem;
     background: var(--bg, #fffcf0);
     border: 1px solid var(--line, #e6e4d9);
     border-radius: 16px;
-    padding: 0.35rem 0.55rem 0.45rem;
+    padding: 0.45rem 0.6rem 0.5rem;
   }
 
   .panda-drop-wrap {
@@ -215,8 +117,9 @@
 
   .panda-bubble {
     position: absolute;
-    top: -12px;
-    right: 6px;
+    top: -10px;
+    right: -4px;
+    z-index: 2;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.72rem;
     font-weight: 600;
@@ -234,14 +137,26 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: 12px;
-    padding: 0.1rem 0.15rem 0;
+    padding: 0.15rem 0.45rem;
     cursor: pointer;
-    min-height: 44px;
+    min-width: 96px;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: background-color 0.15s ease;
   }
 
   .panda-stage:hover {
     background: var(--surface, #f2f0e5);
+  }
+
+  .plush-mount {
+    width: 92px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .panda-stage:focus-visible,
@@ -251,18 +166,13 @@
     outline-offset: 2px;
   }
 
-  .panda-svg {
-    display: block;
-    overflow: visible;
-  }
-
   .panda-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     width: 100%;
-    padding: 0 0.15rem;
+    padding: 0 0.1rem;
   }
 
   .panda-status {
@@ -276,7 +186,7 @@
   .panda-controls {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.22rem;
   }
 
   .panda-ico-btn {
@@ -309,9 +219,9 @@
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     min-height: 40px;
-    padding: 0.35rem 0.75rem;
+    padding: 0.35rem 0.8rem;
     border-radius: 999px;
     border: 1px solid var(--line, #e6e4d9);
     background: var(--bg, #fffcf0);
@@ -319,6 +229,13 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.74rem;
     cursor: pointer;
+  }
+
+  .pill-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accent, #1d7a4f);
   }
 
   .panda-minimized-pill:hover {
@@ -331,145 +248,45 @@
     display: none;
   }
 
-  /* Mood part visibility */
-  .eyes-open,
-  .eyes-happy,
-  .eyes-sleepy,
-  .mouth-munch,
-  .mouth-wow,
-  .prop-bamboo,
-  .fx-zzz,
-  .fx-munch,
-  .fx-happy {
-    display: none;
-  }
-
-  .panda-actor { transform-origin: 82px 60px; }
-  .panda-head { transform-origin: 82px 50px; }
-  .paw-left { transform-origin: 64px 60px; }
-  .paw-right { transform-origin: 100px 60px; }
-  .prop-bamboo { transform-origin: 98px 60px; }
-
-  /* MOOD: NAP */
-  [data-mood="nap"] .eyes-sleepy,
-  [data-mood="nap"] .fx-zzz { display: inline; }
-  [data-mood="nap"] .panda-actor { animation: panda-breathe 3.4s ease-in-out infinite; }
-  [data-mood="nap"] .panda-head { transform: translateY(3px) rotate(-4deg); }
-  [data-mood="nap"] .z1 { animation: float-z 2.8s ease-in-out infinite; }
-  [data-mood="nap"] .z2 { animation: float-z 2.8s ease-in-out 0.6s infinite; }
-  [data-mood="nap"] .z3 { animation: float-z 2.8s ease-in-out 1.2s infinite; }
-
-  /* MOOD: MUNCH */
-  [data-mood="munch"] .eyes-happy,
-  [data-mood="munch"] .mouth-munch,
-  [data-mood="munch"] .prop-bamboo,
-  [data-mood="munch"] .fx-munch { display: inline; }
-  [data-mood="munch"] .mouth-calm { display: none; }
-  [data-mood="munch"] .panda-head { animation: panda-chew 0.52s ease-in-out infinite; }
-  [data-mood="munch"] .prop-bamboo { animation: bamboo-nibble 0.52s ease-in-out infinite; }
-  [data-mood="munch"] .paw-right { transform: translate(-4px, -2px) rotate(-14deg); }
-  [data-mood="munch"] .fx-munch { animation: crunch-pop 0.52s ease-in-out infinite; }
-
-  /* MOOD: ROLL */
-  [data-mood="roll"] .eyes-open { display: inline; }
-  [data-mood="roll"] .panda-actor { animation: panda-tumble 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1; }
-  [data-mood="roll"] .panda-shadow { animation: shadow-tumble 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1; }
-
-  /* MOOD: WAVE */
-  [data-mood="wave"] .eyes-open,
-  [data-mood="wave"] .fx-happy { display: inline; }
-  [data-mood="wave"] .panda-actor { animation: panda-bounce 0.9s ease-in-out infinite; }
-  [data-mood="wave"] .paw-left { animation: paw-wave 0.5s ease-in-out infinite; }
-  [data-mood="wave"] .fx-happy { transform-origin: 82px 16px; animation: sprout-pop 0.9s ease-in-out infinite; }
-
-  /* MOOD: FALL (gravity drop from top of viewport + squishy landing) */
-  [data-mood="fall"] .eyes-open,
-  [data-mood="fall"] .mouth-wow { display: inline; }
-  [data-mood="fall"] .mouth-calm { display: none; }
-  [data-mood="fall"] .paw-left { transform: translate(-5px, -14px) rotate(48deg); }
-  [data-mood="fall"] .paw-right { transform: translate(5px, -14px) rotate(-48deg); }
-
   .panda-drop-wrap.is-falling {
     animation: gravity-drop 1.05s cubic-bezier(0.22, 0.01, 0.36, 1) forwards;
   }
 
   @keyframes gravity-drop {
-    0% { transform: translateY(-76vh) rotate(-18deg) scale(0.95, 1.06); }
+    0% { transform: translateY(-76vh) rotate(-16deg) scale(0.95, 1.06); }
     60% { transform: translateY(4px) rotate(5deg) scale(1.14, 0.82); }
-    74% { transform: translateY(-22px) rotate(-4deg) scale(0.95, 1.06); }
+    74% { transform: translateY(-20px) rotate(-4deg) scale(0.95, 1.06); }
     86% { transform: translateY(2px) rotate(2deg) scale(1.06, 0.92); }
-    94% { transform: translateY(-6px) rotate(-1deg) scale(0.99, 1.02); }
+    94% { transform: translateY(-5px) rotate(-1deg) scale(0.99, 1.02); }
     100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  }
-
-  @keyframes panda-breathe {
-    0%, 100% { transform: translateY(3px) scale(1, 0.97); }
-    50% { transform: translateY(1px) scale(1.02, 1.01); }
-  }
-  @keyframes float-z {
-    0% { opacity: 0; transform: translate(0, 4px); }
-    35% { opacity: 0.9; }
-    100% { opacity: 0; transform: translate(6px, -10px); }
-  }
-  @keyframes panda-chew {
-    0%, 100% { transform: translateY(0) scaleY(1); }
-    50% { transform: translateY(1.8px) scaleY(0.97); }
-  }
-  @keyframes bamboo-nibble {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-6deg) translate(-1px, 1px); }
-  }
-  @keyframes crunch-pop {
-    0%, 100% { opacity: 0.25; transform: scale(0.85); }
-    50% { opacity: 1; transform: scale(1.08); }
-  }
-  @keyframes panda-tumble {
-    0% { transform: translateX(0) rotate(0deg); }
-    20% { transform: translateX(-14px) translateY(-5px) rotate(-45deg); }
-    65% { transform: translateX(22px) translateY(-4px) rotate(320deg); }
-    85% { transform: translateX(4px) translateY(2px) rotate(368deg); }
-    100% { transform: translateX(0) translateY(0) rotate(360deg); }
-  }
-  @keyframes shadow-tumble {
-    0%, 100% { transform: translateX(0) scaleX(1); }
-    20% { transform: translateX(-14px) scaleX(0.82); }
-    65% { transform: translateX(22px) scaleX(0.85); }
-  }
-  @keyframes panda-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes paw-wave {
-    0%, 100% { transform: translate(-4px, -14px) rotate(34deg); }
-    50% { transform: translate(-6px, -16px) rotate(62deg); }
-  }
-  @keyframes sprout-pop {
-    0%, 100% { transform: scale(0.92) translateY(1px); }
-    50% { transform: scale(1.1) translateY(-2px); }
   }
 
   @media (max-width: 640px) {
     .panda-dock { right: 0.65rem; bottom: 0.65rem; }
-    .panda-svg { width: 132px; height: 74px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .panda-actor, .panda-head, .paw-left, .prop-bamboo, .panda-shadow,
-    .z1, .z2, .z3, .fx-munch, .fx-happy, .panda-drop-wrap.is-falling {
-      animation: none !important;
-    }
-    [data-mood="wave"] .paw-left {
-      transform: translate(-5px, -15px) rotate(48deg);
-    }
+    .panda-drop-wrap.is-falling { animation: none !important; }
   }
 </style>
 
 <script>
+  import { PlushBot } from '@meowsora/bloub/plush';
+
   const MOODS = [
-    { id: 'nap', label: 'lazing · tap me' },
-    { id: 'munch', label: 'munching bamboo' },
-    { id: 'roll', label: 'roly-poly!' },
-    { id: 'wave', label: 'happy panda!' },
+    { state: 'idle', expression: 'curious', label: 'curious · tap me', sound: 'wave' },
+    { state: 'wink', expression: 'excited', label: 'winking!', sound: 'wink' },
+    { state: 'thinking', expression: 'curious', label: 'thinking…', sound: 'think' },
+    { state: 'asleep', expression: 'curious', label: 'napping zzz', sound: 'nap' },
+  ];
+
+  // Plush forms tinted to kdpan's palette + one preset buddy
+  const FORMS = [
+    { shape: 'cloud', color: '#1d7a4f', character: undefined, name: 'cloud' },
+    { shape: 'squircle', color: '#1d7a4f', character: undefined, name: 'squircle' },
+    { shape: 'ghost', color: '#1d7a4f', character: undefined, name: 'ghost' },
+    { shape: 'octopus', color: '#1d7a4f', character: undefined, name: 'octopus' },
+    { character: 'nexo', shape: undefined, color: undefined, name: 'nexo' },
   ];
 
   const SOUND_KEY = 'kdpan:panda-sound';
@@ -484,12 +301,12 @@
     return audioCtx;
   }
 
-  function playMoodSound(mood) {
+  function playSound(kind) {
     const ctx = getAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    const chime = (freq, start, dur, vol = 0.08, type = 'sine', endFreq = null) => {
+    const chime = (freq, start, dur, vol = 0.075, type = 'sine', endFreq = null) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
@@ -504,63 +321,46 @@
       osc.stop(start + dur + 0.02);
     };
 
-    const crunch = (start) => {
-      const len = Math.floor(ctx.sampleRate * 0.055);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1400, start);
-      filter.Q.setValueAtTime(1.8, start);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.11, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.055);
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(start);
-    };
-
-    if (mood === 'fall') {
-      // Cute descending "wheee!" whistle + squishy bouncy landing boing
+    if (kind === 'fall') {
       chime(980, now, 0.56, 0.075, 'sine', 330);
       chime(185, now + 0.60, 0.14, 0.09, 'triangle', 120);
       chime(330, now + 0.72, 0.12, 0.06, 'sine', 490);
-    } else if (mood === 'munch') {
-      crunch(now);
-      crunch(now + 0.14);
-      chime(587.33, now + 0.24, 0.14, 0.06, 'triangle', 659.25);
-    } else if (mood === 'roll') {
-      chime(392.0, now, 0.12, 0.07, 'sine', 523.25);
-      chime(523.25, now + 0.11, 0.12, 0.07, 'sine', 659.25);
-      chime(659.25, now + 0.22, 0.18, 0.07, 'triangle', 523.25);
-    } else if (mood === 'wave') {
-      chime(587.33, now, 0.09, 0.07, 'sine', 698.46);
-      chime(698.46, now + 0.09, 0.09, 0.075, 'sine', 880.0);
-      chime(783.99, now + 0.18, 0.16, 0.07, 'triangle', 1046.5);
-    } else {
-      chime(440.0, now, 0.16, 0.055, 'sine', 349.23);
+    } else if (kind === 'wink') {
+      chime(659.25, now, 0.09, 0.07, 'sine', 880);
+      chime(880, now + 0.09, 0.13, 0.065, 'triangle', 1046.5);
+    } else if (kind === 'think') {
+      chime(440, now, 0.09, 0.055, 'triangle');
+      chime(523.25, now + 0.11, 0.09, 0.055, 'triangle');
+      chime(587.33, now + 0.22, 0.12, 0.055, 'triangle');
+    } else if (kind === 'morph') {
+      chime(392, now, 0.11, 0.065, 'sine', 659.25);
+      chime(659.25, now + 0.1, 0.14, 0.065, 'triangle', 783.99);
+    } else if (kind === 'nap') {
+      chime(440, now, 0.16, 0.055, 'sine', 349.23);
       chime(329.63, now + 0.15, 0.22, 0.045, 'sine', 293.66);
+    } else {
+      chime(587.33, now, 0.09, 0.07, 'sine', 698.46);
+      chime(698.46, now + 0.09, 0.09, 0.07, 'sine', 880);
     }
   }
 
-  document.querySelectorAll('[data-panda-companion]').forEach((root) => {
-    const card = root.querySelector('[data-panda-card]');
-    const restoreBtn = root.querySelector('[data-panda-restore]');
-    const hideBtn = root.querySelector('[data-panda-hide]');
-    const dropper = root.querySelector('[data-panda-dropper]');
-    const bubble = root.querySelector('[data-panda-bubble]');
-    const trigger = root.querySelector('[data-panda-trigger]');
-    const dropBtn = root.querySelector('[data-panda-drop]');
-    const status = root.querySelector('[data-panda-status]');
-    const soundBtn = root.querySelector('[data-panda-sound]');
+  document.querySelectorAll('[data-plush-companion]').forEach((root) => {
+    const card = root.querySelector('[data-plush-card]');
+    const restoreBtn = root.querySelector('[data-plush-restore]');
+    const hideBtn = root.querySelector('[data-plush-hide]');
+    const dropper = root.querySelector('[data-plush-dropper]');
+    const bubble = root.querySelector('[data-plush-bubble]');
+    const trigger = root.querySelector('[data-plush-trigger]');
+    const mount = root.querySelector('[data-plush-mount]');
+    const morphBtn = root.querySelector('[data-plush-morph]');
+    const dropBtn = root.querySelector('[data-plush-drop]');
+    const status = root.querySelector('[data-plush-status]');
+    const soundBtn = root.querySelector('[data-plush-sound]');
 
-    let index = 0;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let moodIdx = 0;
+    let formIdx = 0;
     let dropTimer = null;
     let soundOn = true;
     let hidden = false;
@@ -582,6 +382,17 @@
     syncVisibility();
     syncSoundBtn();
 
+    const plush = new PlushBot({
+      target: mount,
+      shape: FORMS[0].shape,
+      color: FORMS[0].color,
+      state: MOODS[0].state,
+      expression: MOODS[0].expression,
+      size: 92,
+      follow: !reduced,
+      ariaLabel: 'kdpan plush companion',
+    });
+
     const triggerGravityDrop = (withSound = true) => {
       if (hidden) {
         hidden = false;
@@ -589,7 +400,7 @@
         syncVisibility();
       }
       if (dropTimer) clearTimeout(dropTimer);
-      root.setAttribute('data-mood', 'fall');
+      plush.update({ state: 'wide', expression: 'excited' });
       if (status) status.textContent = 'wheee!';
       if (bubble) {
         bubble.textContent = 'wheee!';
@@ -600,7 +411,7 @@
         void dropper.offsetWidth;
         dropper.classList.add('is-falling');
       }
-      if (withSound && soundOn) playMoodSound('fall');
+      if (withSound && soundOn) playSound('fall');
 
       setTimeout(() => {
         if (bubble) bubble.textContent = 'boing!';
@@ -609,19 +420,32 @@
       dropTimer = setTimeout(() => {
         if (dropper) dropper.classList.remove('is-falling');
         if (bubble) bubble.hidden = true;
-        index = 3; // land smiling/waving
-        root.setAttribute('data-mood', 'wave');
-        if (status) status.textContent = 'happy panda!';
+        moodIdx = 0;
+        plush.update({ state: 'idle', expression: 'curious' });
+        if (status) status.textContent = MOODS[0].label;
       }, 1250);
     };
 
-    // Gentle silent entrance drop on the Home page (unless reduced motion or minimized)
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!hidden && !reduced && window.location.pathname === '/') {
-      setTimeout(() => triggerGravityDrop(false), 260);
+      setTimeout(() => triggerGravityDrop(false), 320);
     }
 
     if (dropBtn) dropBtn.addEventListener('click', () => triggerGravityDrop(true));
+
+    if (morphBtn) {
+      morphBtn.addEventListener('click', () => {
+        formIdx = (formIdx + 1) % FORMS.length;
+        const f = FORMS[formIdx];
+        plush.update({
+          character: f.character,
+          shape: f.shape,
+          color: f.color,
+          transition: 'pop',
+        });
+        if (status) status.textContent = `form: ${f.name}`;
+        if (soundOn) playSound('morph');
+      });
+    }
 
     if (hideBtn) {
       hideBtn.addEventListener('click', () => {
@@ -639,7 +463,7 @@
         soundOn = !soundOn;
         try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch {}
         syncSoundBtn();
-        if (soundOn) playMoodSound('wave');
+        if (soundOn) playSound('wink');
       });
     }
 
@@ -648,11 +472,11 @@
         if (dropTimer) clearTimeout(dropTimer);
         if (dropper) dropper.classList.remove('is-falling');
         if (bubble) bubble.hidden = true;
-        index = (index + 1) % MOODS.length;
-        const next = MOODS[index];
-        root.setAttribute('data-mood', next.id);
+        moodIdx = (moodIdx + 1) % MOODS.length;
+        const next = MOODS[moodIdx];
+        plush.update({ state: next.state, expression: next.expression });
         if (status) status.textContent = next.label;
-        if (soundOn) playMoodSound(next.id);
+        if (soundOn) playSound(next.sound);
       });
     }
   });
