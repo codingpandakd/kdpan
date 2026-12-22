@@ -1,0 +1,9 @@
+---
+// One-line answer / key idea box. Usage in MDX:
+// <Callout label="In one line">The point, in one sentence.</Callout>
+const { label = 'In one line' } = Astro.props;
+---
+<div class="callout">
+  <b>{label}</b>
+  <div class="callout-body"><slot /></div>
+</div>

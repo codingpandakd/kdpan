@@ -1,0 +1,23 @@
+---
+// Check-yourself question. Usage:
+// <Quiz question="..." options={[{text:'...', ok:true},{text:'...'}]} why="..." />
+const { question, options, why } = Astro.props;
+---
+<div class="quiz" data-quiz>
+  <p class="q">{question}</p>
+  <div class="opts">
+    {options.map((o) => <button type="button" data-ok={o.ok ? '1' : '0'}>{o.text}</button>)}
+  </div>
+  {why && <p class="why" data-why hidden>{why}</p>}
+</div>
+<script>
+  document.querySelectorAll('[data-quiz]').forEach((root) => {
+    const buttons = root.querySelectorAll('button[data-ok]');
+    const why = root.querySelector('[data-why]');
+    buttons.forEach((btn) => btn.addEventListener('click', () => {
+      buttons.forEach((x) => { x.className = ''; });
+      btn.className = btn.dataset.ok === '1' ? 'right' : 'wrong';
+      if (why) why.hidden = false;
+    }));
+  });
+</script>

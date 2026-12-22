@@ -1,0 +1,10 @@
+---
+// Misconception cards ("Not a chatbot", "Not just X").
+// Usage: <NotThis items={[{title:'Not a chatbot', body:'...'}, ...]} />
+const { items } = Astro.props;
+---
+<div class="not-this">
+  {items.map((item) => (
+    <div><b>{item.title}</b><p>{item.body}</p></div>
+  ))}
+</div>

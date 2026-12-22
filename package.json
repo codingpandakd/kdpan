@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "astro": "^7.5.2",
+    "pele": "^1.13.0"
+  },
+  "name": "kdpan",
+  "private": true,
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "prebuild": "node scripts/make-og.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "@fontsource/newsreader": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.67.1"
+  }
+}

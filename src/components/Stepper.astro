@@ -1,0 +1,38 @@
+---
+// Tap-through layers/steps. All content is in the HTML; JS only switches panels.
+// Usage: <Stepper items={[{name, question, body, watch}, ...]} />
+const { items } = Astro.props;
+---
+<div class="stepper" data-stepper>
+  <div class="stepper-list">
+    {items.map((item, i) => (
+      <button type="button" class="stepper-btn" aria-pressed={i === 0 ? 'true' : 'false'} data-step={i}>
+        <span class="n">{String(i + 1).padStart(2, '0')}</span> {item.name}
+      </button>
+    ))}
+  </div>
+  <div>
+    {items.map((item, i) => (
+      <div class="stepper-detail" data-panel={i} hidden={i !== 0}>
+        <div class="tag">Step {i + 1} of {items.length}{item.question ? ` · ${item.question}` : ''}</div>
+        <h3>{item.name}</h3>
+        <p class="plain">{item.body}</p>
+        {item.watch && <p class="watch">{item.watch}</p>}
+      </div>
+    ))}
+    <div class="progress"><i data-progress style={`width:${100 / items.length}%`}></i></div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-stepper]').forEach((root) => {
+    const buttons = root.querySelectorAll('button[data-step]');
+    const panels = root.querySelectorAll('[data-panel]');
+    const bar = root.querySelector('[data-progress]');
+    buttons.forEach((btn) => btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.step);
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      panels.forEach((p) => { p.hidden = Number(p.dataset.panel) !== i; });
+      if (bar) bar.style.width = ((i + 1) / buttons.length * 100) + '%';
+    }));
+  });
+</script>

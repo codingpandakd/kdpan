@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={post.data.title} description={post.data.description} ogImage={`/og/${post.id}.png`}>
+  <article>
+    <h1>{post.data.title}</h1>
+    <p class="meta">by kdpan</p>
+    <Content />
+    <p class="muted" style="margin-top:3rem"><a href="/writing/">← All writing</a></p>
+  </article>
+</Base>

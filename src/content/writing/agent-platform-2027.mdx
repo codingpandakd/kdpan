@@ -1,0 +1,82 @@
+---
+title: "The agent platform of 2027, explained simply"
+description: "One day, most software you touch may be built and run by agents, on one shared platform. Here is what that platform needs, layer by layer."
+date: 2026-12-22
+---
+
+import Callout from '../../components/Callout.astro';
+import Compare from '../../components/Compare.astro';
+import Diagram from '../../components/Diagram.astro';
+import Stepper from '../../components/Stepper.astro';
+import NotThis from '../../components/NotThis.astro';
+import Quiz from '../../components/Quiz.astro';
+
+export const layers = [
+  { name: 'Agents as actors', question: 'Who does the work?', body: "Each agent is an independent actor with its own runtime and isolation — not a step in someone else's workflow. It can even write its own extensions, so it must be safely contained.", watch: 'Watch: Cloudflare Durable Objects, Pi-Durable, Vercel Eve, Rivet.' },
+  { name: 'Computers', question: 'Where do agents work?', body: 'Checkpointable sandboxes agents can clone, pause and move — across clouds, or onto your own machine. One agent may use many computers; many agents may share one.', watch: 'Watch: Claude Remote, Cursor Agent, Cua.' },
+  { name: 'Shared filesystem', question: 'Where does everything live?', body: 'One permissioned cloud filesystem, like GitHub meets Google Drive. Access rules live with the files, not with any single computer — and agents get permissions like people do.', watch: 'Watch: Archil, JuiceFS, S3-based filesystems.' },
+  { name: 'Sessions ≠ conversations', question: 'How is work organised?', body: 'A conversation can hold many parallel sessions, and one session can appear in several conversations. Treating them as the same thing breaks down fast.', watch: 'Watch: Liveblocks, Pi-Durable, Eve.' },
+  { name: 'The inbox', question: 'Where do humans step in?', body: "One inbox per person: review, approve, escalate. It answers 'what needs me?' and 'what have the agents done?' without digging through chats.", watch: 'Watch: Linear, Superhuman, Claude Cowork.' },
+  { name: 'Listeners & monitors', question: 'What wakes agents up?', body: "Agents react to business signals and events, not just prompts. Data stays single-tenant, so each organisation's setup can be deeply its own.", watch: 'Watch: Pipedream, Zapier, WorkOS.' },
+  { name: 'Workflows', question: 'How do long jobs run?', body: 'Workflows still exist — but agents create, change and operate them. Long-running, event-driven, with humans in the loop and state you can inspect.', watch: 'Watch: Temporal, Inngest, Trigger.dev.' },
+  { name: 'Apps & views', question: 'What do people actually see?', body: 'Apps built inside the platform, reshaped per team: embedded in messages, on infinite canvases, in panels, or with chat in the sidebar instead of the centre.', watch: 'Watch: tldraw-style canvases, Claude in Excel, T3.' },
+];
+
+<p class="lede">One day, most software you touch may be built and run by agents, on one shared platform. Here is what that platform needs, layer by layer.</p>
+
+*A teaching summary, in my own words, of John Suh's post ["Agent platform of 2027"](https://x.com/john_ssuh/status/2124336124172935336) on X. Read the original for his full argument.*
+
+<Callout label="In one line">The winner is not another app for one industry. It is the ground on which agents grow software shaped to each team.</Callout>
+
+## Garden, not factory
+
+Most software today is a factory: one fixed process, same for every customer. The post argues the next platform is a garden bed. A team plants its own seeds — its data, rules and habits — and agents, people and business signals cultivate what grows.
+
+<Compare
+  a={{ label: '🌱 Garden', title: 'Garden', body: 'The platform provides soil, water and light. Each organisation grows something different, and it keeps evolving as agents tend it. Customisation is the default, not a paid extra.' }}
+  b={{ label: '🏭 Factory', title: 'Factory', body: "One fixed process, identical for every customer. Efficient when everyone truly works the same way — brittle the moment they don't. This is most SaaS today." }}
+/>
+
+## The whole picture
+
+Eight pieces have to work together. Humans stay in charge through an inbox; agents do the work on their own computers and shared files; the result is apps made for one team, not everyone.
+
+<Diagram
+  caption="How the pieces connect. Diagram drawn from plain text at build time — no JavaScript needed to show it."
+  code={`flowchart TD
+    H[Human] --> I[Inbox: approve, escalate]
+    I --> A[Agents as actors]
+    A --> C[Computers: checkpointable sandboxes]
+    A --> F[(Shared filesystem with permissions)]
+    L[Listeners: business signals] --> A
+    A --> W[Workflows agents operate]
+    W --> P[Apps and views, made per team]`}
+/>
+
+## Walk through the eight layers
+
+Tap a layer. Each one answers a simple question.
+
+<Stepper items={layers} />
+
+## Three easy misunderstandings
+
+<NotThis items={[
+  { title: 'Not a chatbot', body: 'Chat is one window into the platform. The platform itself is agents, computers, files, permissions and apps underneath.' },
+  { title: 'Not one mega-agent', body: 'Maybe a few big general agents win, maybe many small bespoke ones. The platform must host both safely.' },
+  { title: 'Not vertical SaaS', body: "If every firm's process differs, identical software for a whole industry stops making sense. Agents reshape it per team." },
+]} />
+
+## Check yourself
+
+<Quiz
+  question="Two accounting firms review tax forms differently. In this vision, what happens?"
+  options={[
+    { text: 'Both buy the same accounting SaaS and adapt to it.' },
+    { text: 'Each forks a spreadsheet-like tool into its own interface, shaped by agents.', ok: true },
+    { text: 'A vendor sends consultants to customise the software for each firm.' },
+  ]}
+  why="That is the core bet: when agents can build and reshape interfaces on command, software fits the team — not the other way round."
+/>
+
+<p class="takeaway">Software stops being a product you buy finished. It becomes something your agents grow, tend and reshape — on ground someone has to build.</p>

@@ -1,0 +1,12 @@
+---
+// Diagram from Mermaid text, rendered to static SVG at build time by Pele
+// (obsidianmd/pele). Readers download no JavaScript for this.
+// Usage in MDX: <Diagram caption="..." code={`flowchart LR\n A --> B`} />
+import { render } from 'pele';
+const { code, caption } = Astro.props;
+const { svg } = render(code);
+---
+<figure class="figure">
+  <div class="diagram" set:html={svg} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

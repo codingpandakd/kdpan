@@ -1,0 +1,44 @@
+---
+title: "Question the reader is asking, in plain words"
+description: "One or two sentences. This is also the social preview text."
+date: 2026-01-01
+draft: true
+---
+
+import Callout from '../../components/Callout.astro';
+import Compare from '../../components/Compare.astro';
+import Diagram from '../../components/Diagram.astro';
+import Stepper from '../../components/Stepper.astro';
+import NotThis from '../../components/NotThis.astro';
+import Quiz from '../../components/Quiz.astro';
+
+<p class="lede">Hook: the problem, in one or two sentences.</p>
+
+<Callout label="In one line">The answer, in one sentence.</Callout>
+
+## The plain explanation
+
+Explain simply first. Diagram second, only if it teaches.
+
+<Diagram caption="What the reader should see in this picture." code={`flowchart LR
+    A[Start] --> B[End]`} />
+
+## Walk through it
+
+<Stepper items={[
+  { name: 'First step', question: 'What happens first?', body: 'Plain words.', watch: 'Watch: names, links, evidence.' },
+]} />
+
+## Easy misunderstandings
+
+<NotThis items={[
+  { title: 'Not X', body: 'What it is instead.' },
+]} />
+
+## Check yourself
+
+<Quiz question="One question that tests the main idea?"
+  options={[{ text: 'Wrong but tempting' }, { text: 'Right', ok: true }]}
+  why="Why the right answer is right." />
+
+<p class="takeaway">The takeaway, in one memorable line.</p>

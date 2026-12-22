@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+<Base title="home">
+  <h1>Hi, I'm kdpan.</h1>
+  <p class="lede">
+    I build with AI agents, learn AI engineering by building real things,
+    and teach what I learn along the way.
+  </p>
+  <p>
+    Right now I'm wiring several agents — Claude, Codex, Antigravity, Kilo Code,
+    and Monty, my chief-of-staff agent — into one shared "second brain", so they
+    all work from the same context instead of starting from zero every time.
+    I'm also validating product ideas before building them.
+  </p>
+  <p>
+    This site is where the full writing lives. Shorter versions go to X,
+    LinkedIn, and Substack — write once, publish in many places.
+  </p>
+
+  <h2>Latest writing</h2>
+  <ul class="plain">
+    {posts.map((post) => (
+      <li>
+        <div class="item-title"><a href={`/writing/${post.id}/`}>{post.data.title}</a></div>
+        <p class="muted">{post.data.description}</p>
+      </li>
+    ))}
+  </ul>
+  <p><a href="/writing/">All writing →</a></p>
+
+  <h2>What I'm building</h2>
+  <ul class="plain">
+    <li>
+      <div class="item-title"><a href="/projects/">A shared second brain for my agents</a><span class="tag">in progress</span></div>
+      <p class="muted">One home for context, knowledge, and tasks that every agent I use can read and update.</p>
+    </li>
+    <li>
+      <div class="item-title"><a href="/projects/">Validating product ideas</a><span class="tag">research</span></div>
+      <p class="muted">Testing whether ideas deserve to be built, before building them.</p>
+    </li>
+  </ul>
+</Base>

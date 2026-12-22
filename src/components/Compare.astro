@@ -1,0 +1,23 @@
+---
+// Two-way toggle: garden vs factory, before vs after, etc.
+// Usage: <Compare a={{label:'🌱 Garden', title:'Garden', body:'...'}} b={{...}} />
+const { a, b } = Astro.props;
+---
+<div class="compare" data-compare>
+  <div class="toggle" role="group" aria-label="Compare">
+    <button type="button" aria-pressed="true" data-side="a">{a.label}</button>
+    <button type="button" aria-pressed="false" data-side="b">{b.label}</button>
+  </div>
+  <div class="panel" data-panel="a"><h3>{a.title}</h3><p>{a.body}</p></div>
+  <div class="panel" data-panel="b" hidden><h3>{b.title}</h3><p>{b.body}</p></div>
+</div>
+<script>
+  document.querySelectorAll('[data-compare]').forEach((root) => {
+    const buttons = root.querySelectorAll('button[data-side]');
+    const panels = root.querySelectorAll('[data-panel]');
+    buttons.forEach((btn) => btn.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== btn.dataset.side; });
+    }));
+  });
+</script>
