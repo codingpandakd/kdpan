@@ -11,6 +11,7 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
   <ul class="plain">
     {posts.map((post) => (
       <li>
+        {post.data.kicker && <div class="item-kicker">{post.data.kicker}</div>}
         <div class="item-title"><a href={`/writing/${post.id}/`}>{post.data.title}</a></div>
         <p class="muted">{post.data.description}</p>
       </li>

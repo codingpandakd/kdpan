@@ -1,38 +1,76 @@
 ---
 // Tap-through layers/steps. All content is in the HTML; JS only switches panels.
-// Usage: <Stepper items={[{name, question, body, watch}, ...]} />
-const { items } = Astro.props;
+// Optionally pass `group` to sync with an interactive diagram (e.g. PlatformMap).
+// Usage: <Stepper group="platform" items={[{name, question, body, watch, watchItems}, ...]} />
+const { items, group } = Astro.props;
 ---
-<div class="stepper" data-stepper>
+<div class="stepper" data-stepper data-group={group || undefined}>
   <div class="stepper-list">
     {items.map((item, i) => (
       <button type="button" class="stepper-btn" aria-pressed={i === 0 ? 'true' : 'false'} data-step={i}>
-        <span class="n">{String(i + 1).padStart(2, '0')}</span> {item.name}
+        <span class="n">{String(i + 1).padStart(2, '0')}</span>
+        <span>{item.name}</span>
       </button>
     ))}
   </div>
   <div>
     {items.map((item, i) => (
       <div class="stepper-detail" data-panel={i} hidden={i !== 0}>
-        <div class="tag">Step {i + 1} of {items.length}{item.question ? ` · ${item.question}` : ''}</div>
+        <div class="step-kicker">
+          Layer {i + 1} of {items.length}{item.question ? ` · ${item.question}` : ''}
+        </div>
         <h3>{item.name}</h3>
         <p class="plain">{item.body}</p>
-        {item.watch && <p class="watch">{item.watch}</p>}
+        {item.watchItems ? (
+          <div class="watch">
+            <span class="watch-label">Watch</span>
+            {item.watchItems.map((w) => <span class="watch-chip">{w}</span>)}
+          </div>
+        ) : item.watch ? (
+          <p class="watch">{item.watch}</p>
+        ) : null}
       </div>
     ))}
     <div class="progress"><i data-progress style={`width:${100 / items.length}%`}></i></div>
+    <div class="stepper-nav">
+      <button type="button" data-prev disabled>← Previous</button>
+      <button type="button" data-next={items.length > 1 ? '1' : undefined} disabled={items.length <= 1}>Next →</button>
+    </div>
   </div>
 </div>
 <script>
   document.querySelectorAll('[data-stepper]').forEach((root) => {
-    const buttons = root.querySelectorAll('button[data-step]');
-    const panels = root.querySelectorAll('[data-panel]');
+    const buttons = Array.from(root.querySelectorAll('button[data-step]'));
+    const panels = Array.from(root.querySelectorAll('[data-panel]'));
     const bar = root.querySelector('[data-progress]');
-    buttons.forEach((btn) => btn.addEventListener('click', () => {
-      const i = Number(btn.dataset.step);
-      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-      panels.forEach((p) => { p.hidden = Number(p.dataset.panel) !== i; });
+    const prevBtn = root.querySelector('[data-prev]');
+    const nextBtn = root.querySelector('[data-next]');
+    const group = root.dataset.group;
+    let current = 0;
+
+    const select = (index, broadcast = true) => {
+      const i = Math.max(0, Math.min(buttons.length - 1, index));
+      current = i;
+      buttons.forEach((x, idx) => x.setAttribute('aria-pressed', String(idx === i)));
+      panels.forEach((p, idx) => { p.hidden = idx !== i; });
       if (bar) bar.style.width = ((i + 1) / buttons.length * 100) + '%';
-    }));
+      if (prevBtn) prevBtn.disabled = i === 0;
+      if (nextBtn) nextBtn.disabled = i === buttons.length - 1;
+      if (broadcast && group) {
+        window.dispatchEvent(new CustomEvent('kdpan:step', { detail: { group, index: i, source: root } }));
+      }
+    };
+
+    buttons.forEach((btn) => btn.addEventListener('click', () => select(Number(btn.dataset.step))));
+    if (prevBtn) prevBtn.addEventListener('click', () => select(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => select(current + 1));
+
+    if (group) {
+      window.addEventListener('kdpan:step', (e) => {
+        if (e.detail && e.detail.group === group && e.detail.source !== root) {
+          select(e.detail.index, false);
+        }
+      });
+    }
   });
 </script>

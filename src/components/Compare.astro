@@ -1,15 +1,36 @@
 ---
 // Two-way toggle: garden vs factory, before vs after, etc.
-// Usage: <Compare a={{label:'🌱 Garden', title:'Garden', body:'...'}} b={{...}} />
+// Usage: <Compare a={{label:'Garden', icon:'garden', title:'Garden', body:'...', meta:'...'}} b={{...}} />
+import ToolIcon from './ToolIcon.astro';
 const { a, b } = Astro.props;
 ---
 <div class="compare" data-compare>
   <div class="toggle" role="group" aria-label="Compare">
-    <button type="button" aria-pressed="true" data-side="a">{a.label}</button>
-    <button type="button" aria-pressed="false" data-side="b">{b.label}</button>
+    <button type="button" aria-pressed="true" data-side="a">
+      {a.icon && <ToolIcon name={a.icon} size={16} />}
+      <span>{a.label}</span>
+    </button>
+    <button type="button" aria-pressed="false" data-side="b">
+      {b.icon && <ToolIcon name={b.icon} size={16} />}
+      <span>{b.label}</span>
+    </button>
   </div>
-  <div class="panel" data-panel="a"><h3>{a.title}</h3><p>{a.body}</p></div>
-  <div class="panel" data-panel="b" hidden><h3>{b.title}</h3><p>{b.body}</p></div>
+  <div class="panel" data-panel="a">
+    <div class="panel-head">
+      {a.icon && <span class="panel-spot"><ToolIcon name={a.icon} size={20} /></span>}
+      <h3>{a.title}</h3>
+    </div>
+    <p>{a.body}</p>
+    {a.meta && <p class="panel-meta">{a.meta}</p>}
+  </div>
+  <div class="panel" data-panel="b" hidden>
+    <div class="panel-head">
+      {b.icon && <span class="panel-spot"><ToolIcon name={b.icon} size={20} /></span>}
+      <h3>{b.title}</h3>
+    </div>
+    <p>{b.body}</p>
+    {b.meta && <p class="panel-meta">{b.meta}</p>}
+  </div>
 </div>
 <script>
   document.querySelectorAll('[data-compare]').forEach((root) => {

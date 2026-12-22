@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AgentStrip from '../components/AgentStrip.astro';
 ---
 <Base title="about" description="About kdpan: building with AI agents, learning AI engineering by building, teaching what he learns.">
   <h1>About</h1>
@@ -8,11 +9,13 @@ import Base from '../layouts/Base.astro';
     things with AI agents, then writing down what worked and what didn't.
   </p>
   <p>
-    My current setup is a small team of agents — Claude, Codex, Antigravity,
-    Kilo Code, and Monty, who acts as chief of staff — all reading from one
-    shared second brain. The goal is simple: stop re-explaining myself to
-    every tool, and make each session start where the last one ended.
+    My current setup is a small team of agents all reading from one shared second
+    brain. The goal is simple: stop re-explaining myself to every tool, and make
+    each session start where the last one ended.
   </p>
+
+  <AgentStrip label="Current setup" showRoles />
+
   <p>
     The longer game: build products people pay for, grow a digital presence
     by teaching in public, and get better at AI engineering through all of it.

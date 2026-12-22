@@ -1,0 +1,84 @@
+---
+// Side-by-side editorial SVG comparing scattered agent chats vs. one shared Git repo.
+---
+<figure class="figure">
+  <svg viewBox="0 0 680 286" role="img" aria-label="Before and after diagram: without a shared brain you re-explain context to each agent; with a shared Git repo every agent reads and updates the same notebook.">
+    <!-- Divider -->
+    <line x1="340" y1="16" x2="340" y2="270" stroke="#e6e4d9" stroke-width="1.25" />
+
+    <!-- LEFT: BEFORE -->
+    <text x="20" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#6f6e69">BEFORE · YOU ARE THE MESSENGER</text>
+
+    <!-- Tangled dashed lines from You to 5 isolated agents -->
+    <g stroke="#c96f4a" stroke-width="1.25" stroke-dasharray="4 3" fill="none" opacity="0.85">
+      <path d="M170 124 L76 74" />
+      <path d="M170 124 L264 74" />
+      <path d="M170 154 L76 206" />
+      <path d="M170 154 L264 206" />
+      <path d="M170 162 L170 226" />
+    </g>
+
+    <!-- Isolated agent pills -->
+    <g font-family="ui-sans-system, system-ui, sans-serif" font-size="11.5" text-anchor="middle">
+      <rect x="28" y="48" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
+      <text x="76" y="68" fill="#100f0f">Claude</text>
+
+      <rect x="216" y="48" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
+      <text x="264" y="68" fill="#100f0f">Codex</text>
+
+      <rect x="28" y="196" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
+      <text x="76" y="216" fill="#100f0f">Antigravity</text>
+
+      <rect x="216" y="196" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
+      <text x="264" y="216" fill="#100f0f">OpenCode</text>
+
+      <rect x="122" y="226" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
+      <text x="170" y="246" fill="#100f0f">Kilo Code</text>
+    </g>
+
+    <!-- Center: You (overloaded) -->
+    <rect x="114" y="114" width="112" height="52" rx="10" fill="#fffcf0" stroke="#100f0f" stroke-width="1.5" />
+    <text x="170" y="136" text-anchor="middle" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500" fill="#100f0f">You</text>
+    <text x="170" y="154" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#c96f4a">re-pasting context</text>
+
+    <!-- RIGHT: AFTER -->
+    <text x="364" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#1d7a4f">AFTER · ONE SHARED NOTEBOOK</text>
+
+    <!-- Clean solid connectors to Shared Repo -->
+    <g stroke="#1d7a4f" stroke-width="1.4" fill="none">
+      <path d="M510 112 L416 74" />
+      <path d="M510 112 L604 74" />
+      <path d="M510 166 L416 204" />
+      <path d="M510 166 L604 204" />
+      <path d="M510 172 L510 226" />
+    </g>
+
+    <!-- Connected specialist agents -->
+    <g font-family="ui-sans-system, system-ui, sans-serif" font-size="11.5" text-anchor="middle">
+      <rect x="368" y="48" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
+      <text x="416" y="68" fill="#100f0f">Claude</text>
+
+      <rect x="556" y="48" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
+      <text x="604" y="68" fill="#100f0f">Codex</text>
+
+      <rect x="368" y="196" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
+      <text x="416" y="216" fill="#100f0f">Antigravity</text>
+
+      <rect x="556" y="196" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
+      <text x="604" y="216" fill="#100f0f">OpenCode</text>
+    </g>
+
+    <!-- Monty (Chief of staff, tidying the repo) -->
+    <rect x="444" y="226" width="132" height="36" rx="8" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.4" />
+    <text x="510" y="243" text-anchor="middle" font-family="ui-sans-system, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#100f0f">Monty</text>
+    <text x="510" y="256" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#1d7a4f">keeps it tidy</text>
+
+    <!-- Center: Shared Git Repo -->
+    <rect x="432" y="110" width="156" height="62" rx="11" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.8" />
+    <text x="510" y="136" text-anchor="middle" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500" fill="#100f0f">Shared Git repo</text>
+    <text x="510" y="155" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#1d7a4f">plain markdown</text>
+  </svg>
+  <figcaption>
+    Left: every new tool multiplies your copy-paste tax. Right: every agent reads before working and writes back decisions after, while Monty keeps the notebook clean.
+  </figcaption>
+</figure>

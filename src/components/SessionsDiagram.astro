@@ -1,0 +1,40 @@
+---
+// Editorial schematic explaining Layer 4: why sessions and conversations are not 1:1.
+---
+<figure class="figure">
+  <svg viewBox="0 0 640 190" role="img" aria-label="Diagram comparing conversations and parallel work sessions">
+    <!-- Left: Conversations -->
+    <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#6f6e69">CONVERSATIONS (WHERE PEOPLE TALK)</text>
+
+    <rect x="20" y="38" width="215" height="54" rx="10" fill="#fffcf0" stroke="#100f0f" stroke-width="1.4" />
+    <text x="36" y="61" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500" fill="#100f0f">Q4 Tax Review thread</text>
+    <text x="36" y="79" font-size="11.5" fill="#6f6e69">Spawns 2 parallel sessions</text>
+
+    <rect x="20" y="114" width="215" height="54" rx="10" fill="#fffcf0" stroke="#cecdc3" stroke-width="1.3" />
+    <text x="36" y="137" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500" fill="#100f0f">Client Slack channel</text>
+    <text x="36" y="155" font-size="11.5" fill="#6f6e69">Pulls in an existing session</text>
+
+    <!-- Connector curves -->
+    <g fill="none" stroke-width="1.5">
+      <path d="M235 58 C295 58, 305 52, 365 52" stroke="#1d7a4f" />
+      <path d="M235 72 C295 72, 305 104, 365 104" stroke="#1d7a4f" />
+      <path d="M235 140 C295 140, 305 108, 365 108" stroke="#6f6e69" stroke-dasharray="4 3" />
+      <path d="M235 148 C295 148, 305 156, 365 156" stroke="#6f6e69" />
+    </g>
+
+    <!-- Right: Sessions -->
+    <text x="365" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#1d7a4f">SESSIONS (ISOLATED WORK)</text>
+
+    <rect x="365" y="34" width="255" height="36" rx="8" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.3" />
+    <text x="380" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#100f0f">Session A · Parse W-2 PDFs</text>
+
+    <rect x="365" y="86" width="255" height="36" rx="8" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.3" />
+    <text x="380" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#100f0f">Session B · Draft filing sheet</text>
+
+    <rect x="365" y="138" width="255" height="36" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.3" />
+    <text x="380" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#100f0f">Session C · Answer client Qs</text>
+  </svg>
+  <figcaption>
+    One conversation can run several sessions in parallel, and one session (like Session B) can be referenced in multiple conversations.
+  </figcaption>
+</figure>

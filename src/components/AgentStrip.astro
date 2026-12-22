@@ -1,0 +1,28 @@
+---
+// Monochrome strip of agents in kdpan's setup.
+// Usage: <AgentStrip label="My current agent team" showRoles />
+import ToolIcon from './ToolIcon.astro';
+
+const defaultAgents = [
+  { id: 'monty', name: 'Monty', role: 'chief of staff', chief: true },
+  { id: 'claude', name: 'Claude', role: 'writing & reasoning' },
+  { id: 'codex', name: 'Codex', role: 'coding' },
+  { id: 'antigravity', name: 'Antigravity', role: 'agentic dev' },
+  { id: 'opencode', name: 'OpenCode', role: 'terminal dev' },
+  { id: 'kilo', name: 'Kilo Code', role: 'editor tasks' },
+];
+
+const { label, agents = defaultAgents, showRoles = false } = Astro.props;
+---
+<div class="agent-strip">
+  {label && <p class="agent-strip-label">{label}</p>}
+  <div class="agent-chips">
+    {agents.map((a) => (
+      <span class={`agent-chip${a.chief ? ' is-chief' : ''}`}>
+        <ToolIcon name={a.id} size={16} />
+        <span>{a.name}</span>
+        {showRoles && a.role && <span class="chip-role">{a.role}</span>}
+      </span>
+    ))}
+  </div>
+</div>
