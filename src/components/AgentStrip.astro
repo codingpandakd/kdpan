@@ -1,28 +1,182 @@
 ---
-// Monochrome strip of agents in kdpan's setup.
+// Interactive monochrome strip of agents in kdpan's setup.
+// Clicking any agent chip opens a crisp 1-line note on its role and shared-brain lane.
 // Usage: <AgentStrip label="My current agent team" showRoles />
 import ToolIcon from './ToolIcon.astro';
 
 const defaultAgents = [
-  { id: 'monty', name: 'Monty', role: 'chief of staff', chief: true },
-  { id: 'claude', name: 'Claude', role: 'writing & reasoning' },
-  { id: 'codex', name: 'Codex', role: 'coding' },
-  { id: 'antigravity', name: 'Antigravity', role: 'agentic dev' },
-  { id: 'opencode', name: 'OpenCode', role: 'terminal dev' },
-  { id: 'kilo', name: 'Kilo Code', role: 'editor tasks' },
+  {
+    id: 'monty',
+    name: 'Monty',
+    role: 'chief of staff',
+    chief: true,
+    lane: 'Owner · tasks, routine & wiki',
+    note: 'Keeps the shared notebook tidy: tracks open loops, runs daily routines, and distills raw notes into clean summaries.',
+  },
+  {
+    id: 'claude',
+    name: 'Claude',
+    role: 'writing & reasoning',
+    lane: 'Reads all · appends decisions',
+    note: 'Used for deep reasoning, drafting essays, and talking through tricky product or architecture trade-offs.',
+  },
+  {
+    id: 'codex',
+    name: 'Codex',
+    role: 'coding',
+    lane: 'Reads repo · writes code & PRs',
+    note: 'Handles focused implementation, refactors, and test runs directly against local or cloud repositories.',
+  },
+  {
+    id: 'antigravity',
+    name: 'Antigravity',
+    role: 'agentic dev',
+    lane: 'Reads repo · builds & verifies UI',
+    note: 'End-to-end agentic development: plans multi-file changes, builds, visually checks pages in a browser, and opens PRs.',
+  },
+  {
+    id: 'opencode',
+    name: 'OpenCode',
+    role: 'terminal dev',
+    lane: 'Reads local clone · CLI workflows',
+    note: 'Fast terminal-native coding agent for quick edits, shell diagnostics, and working across repositories.',
+  },
+  {
+    id: 'kilo',
+    name: 'Kilo Code',
+    role: 'editor tasks',
+    lane: 'Reads workspace · in-editor edits',
+    note: 'Lives inside the editor for targeted inline edits, quick explanations, and small UI tweaks.',
+  },
 ];
 
 const { label, agents = defaultAgents, showRoles = false } = Astro.props;
 ---
-<div class="agent-strip">
-  {label && <p class="agent-strip-label">{label}</p>}
-  <div class="agent-chips">
-    {agents.map((a) => (
-      <span class={`agent-chip${a.chief ? ' is-chief' : ''}`}>
+<div class="agent-strip" data-agent-strip>
+  {label && (
+    <p class="agent-strip-label">
+      {label} <span class="strip-hint">· tap any</span>
+    </p>
+  )}
+  <div class="agent-chips" role="group" aria-label={label || 'AI agents'}>
+    {agents.map((a, i) => (
+      <button
+        type="button"
+        class={`agent-chip${a.chief ? ' is-chief' : ''}`}
+        aria-pressed="false"
+        data-agent-idx={i}
+      >
         <ToolIcon name={a.id} size={16} />
         <span>{a.name}</span>
         {showRoles && a.role && <span class="chip-role">{a.role}</span>}
-      </span>
+      </button>
+    ))}
+  </div>
+
+  <div class="agent-note-wrap">
+    {agents.map((a, i) => (
+      <div class="agent-note" data-agent-note={i} hidden>
+        <div class="agent-note-head">
+          <strong>{a.name}</strong>
+          {a.role && <span class="note-role">{a.role}</span>}
+          {a.lane && <span class="note-lane">{a.lane}</span>}
+        </div>
+        <p>{a.note}</p>
+      </div>
     ))}
   </div>
 </div>
+
+<style>
+  .strip-hint {
+    opacity: 0.7;
+    letter-spacing: 0.06em;
+  }
+
+  button.agent-chip {
+    font-family: inherit;
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  button.agent-chip[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  button.agent-chip[aria-pressed="true"] svg {
+    color: var(--accent);
+  }
+
+  .agent-note-wrap {
+    margin-top: 0.75rem;
+  }
+
+  .agent-note {
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .agent-note[hidden] {
+    display: none;
+  }
+
+  .agent-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .agent-note-head strong {
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .note-role,
+  .note-lane {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .note-role {
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .note-lane {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .agent-note p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #343331;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-agent-strip]').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll('button[data-agent-idx]'));
+    const notes = Array.from(root.querySelectorAll('[data-agent-note]'));
+    let openIdx = -1;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.agentIdx);
+        openIdx = openIdx === idx ? -1 : idx;
+        buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === openIdx)));
+        notes.forEach((n, i) => { n.hidden = i !== openIdx; });
+      });
+    });
+  });
+</script>

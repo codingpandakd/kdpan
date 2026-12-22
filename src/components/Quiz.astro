@@ -16,8 +16,12 @@ const { question, options, why } = Astro.props;
     const why = root.querySelector('[data-why]');
     buttons.forEach((btn) => btn.addEventListener('click', () => {
       buttons.forEach((x) => { x.className = ''; });
-      btn.className = btn.dataset.ok === '1' ? 'right' : 'wrong';
+      const ok = btn.dataset.ok === '1';
+      btn.className = ok ? 'right' : 'wrong';
       if (why) why.hidden = false;
+      window.dispatchEvent(new CustomEvent('kdpan:plush-react', {
+        detail: { type: ok ? 'quiz-right' : 'quiz-wrong' },
+      }));
     }));
   });
 </script>

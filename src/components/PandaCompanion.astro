@@ -485,6 +485,7 @@
     if (trigger) {
       trigger.addEventListener('click', () => {
         if (dropTimer) clearTimeout(dropTimer);
+        if (reactTimer) clearTimeout(reactTimer);
         if (dropper) dropper.classList.remove('is-falling');
         if (bubble) bubble.hidden = true;
         moodIdx = (moodIdx + 1) % MOODS.length;
@@ -493,6 +494,78 @@
         if (status) status.textContent = next.label;
         if (soundOn) playSound(next.sound);
       });
+    }
+
+    // --- Page-reactive moments (quiz right/wrong, article takeaway, idle nap) ---
+    let reactTimer = null;
+    let idleTimer = null;
+    let isIdleNap = false;
+
+    const showReaction = ({ state, expression, bubbleText, statusText, sound, duration = 2200 }) => {
+      if (hidden) return;
+      if (reactTimer) clearTimeout(reactTimer);
+      isIdleNap = false;
+      plush.update({ state, expression });
+      if (status) status.textContent = statusText;
+      if (bubble && bubbleText) {
+        bubble.textContent = bubbleText;
+        bubble.hidden = false;
+      }
+      if (sound && soundOn) playSound(sound);
+      reactTimer = setTimeout(() => {
+        if (bubble) bubble.hidden = true;
+        const cur = MOODS[moodIdx];
+        plush.update({ state: cur.state, expression: cur.expression });
+        if (status) status.textContent = cur.label;
+      }, duration);
+    };
+
+    window.addEventListener('kdpan:plush-react', (e) => {
+      const type = e.detail && e.detail.type;
+      if (type === 'quiz-right') {
+        showReaction({ state: 'wink', expression: 'excited', bubbleText: 'nice!', statusText: 'nice!', sound: 'wink' });
+      } else if (type === 'quiz-wrong') {
+        showReaction({ state: 'thinking', expression: 'confused', bubbleText: 'try again?', statusText: 'hmm…', sound: 'think' });
+      } else if (type === 'finished') {
+        showReaction({ state: 'wink', expression: 'excited', bubbleText: 'finished!', statusText: 'good read!', sound: null, duration: 2600 });
+      }
+    });
+
+    // Celebrate once when reader reaches an article's takeaway
+    const takeaway = document.querySelector('article .takeaway');
+    if (takeaway && 'IntersectionObserver' in window) {
+      let celebrated = false;
+      const io = new IntersectionObserver((entries) => {
+        if (!celebrated && entries.some((en) => en.isIntersecting)) {
+          celebrated = true;
+          io.disconnect();
+          window.dispatchEvent(new CustomEvent('kdpan:plush-react', { detail: { type: 'finished' } }));
+        }
+      }, { threshold: 0.7 });
+      io.observe(takeaway);
+    }
+
+    // Gentle idle nap after 25s of inactivity; wake smoothly on pointer/key activity
+    const resetIdle = () => {
+      if (isIdleNap) {
+        isIdleNap = false;
+        const cur = MOODS[moodIdx];
+        plush.update({ state: cur.state, expression: cur.expression });
+        if (status) status.textContent = cur.label;
+      }
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (hidden || MOODS[moodIdx].state === 'asleep') return;
+        isIdleNap = true;
+        plush.update({ state: 'asleep', expression: 'curious' });
+        if (status) status.textContent = 'napping zzz';
+      }, 25000);
+    };
+    if (!reduced) {
+      ['pointermove', 'keydown', 'scroll', 'click'].forEach((evt) =>
+        window.addEventListener(evt, resetIdle, { passive: true })
+      );
+      resetIdle();
     }
   });
 </script>

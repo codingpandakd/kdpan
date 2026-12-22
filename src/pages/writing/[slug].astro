@@ -3,22 +3,148 @@ import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = (await getCollection('writing', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+  return posts.map((post, index) => {
+    const raw = (post.body || '')
+      .replace(/^import\s.+$/gm, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/[^\w\s'-]/g, ' ');
+    const words = raw.trim().split(/\s+/).filter(Boolean).length;
+    const readMinutes = Math.max(2, Math.round(words / 200));
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        readMinutes,
+        newerPost: index > 0 ? posts[index - 1] : null,
+        olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+      },
+    };
+  });
 }
 
-const { post } = Astro.props;
+const { post, readMinutes, newerPost, olderPost } = Astro.props;
 const { Content } = await render(post);
+const shareUrl = new URL(`/writing/${post.id}/`, Astro.site).toString();
+const xShareHref = `https://x.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(shareUrl)}`;
 ---
 <Base title={post.data.title} description={post.data.description} ogImage={`/og/${post.id}.png`}>
   <div class="read-progress" aria-hidden="true"><i data-read-progress></i></div>
   <article>
     {post.data.kicker && <p class="kicker article-kicker">{post.data.kicker}</p>}
     <h1>{post.data.title}</h1>
-    <p class="meta">by kdpan</p>
+    <p class="meta">by kdpan · {readMinutes} min read</p>
     <Content />
-    <p class="muted" style="margin-top:3rem"><a href="/writing/">← All writing</a></p>
+
+    <div class="article-actions" aria-label="Share and subscribe">
+      <button type="button" class="action-pill" data-copy-link>Copy link</button>
+      <a class="action-pill" href={xShareHref} target="_blank" rel="noopener noreferrer">Share on X</a>
+      <a class="action-pill" href="/rss.xml">RSS feed</a>
+    </div>
+
+    {(newerPost || olderPost) && (
+      <nav class="article-nav" aria-label="More writing">
+        {olderPost ? (
+          <a class="article-nav-card" href={`/writing/${olderPost.id}/`}>
+            <span class="nav-kicker">← Read next</span>
+            <span class="nav-title">{olderPost.data.title}</span>
+          </a>
+        ) : <div />}
+        {newerPost && (
+          <a class="article-nav-card is-right" href={`/writing/${newerPost.id}/`}>
+            <span class="nav-kicker">More recent →</span>
+            <span class="nav-title">{newerPost.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+
+    <p class="muted" style="margin-top:2.25rem"><a href="/writing/">← All writing</a></p>
   </article>
+
+  <style>
+    .article-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .action-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .action-pill.is-copied {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .article-nav {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 1.75rem;
+    }
+    @media (min-width: 600px) {
+      .article-nav { grid-template-columns: 1fr 1fr; }
+    }
+    .article-nav-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 1rem 1.15rem;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .article-nav-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .article-nav-card.is-right {
+      text-align: right;
+    }
+    .nav-kicker {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .nav-title {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      line-height: 1.35;
+      color: var(--text);
+    }
+  </style>
+
   <script>
     const bar = document.querySelector('[data-read-progress]');
     if (bar) {
@@ -31,6 +157,23 @@ const { Content } = await render(post);
       window.addEventListener('scroll', update, { passive: true });
       window.addEventListener('resize', update, { passive: true });
       update();
+    }
+
+    const copyBtn = document.querySelector('[data-copy-link]');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('is-copied');
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy link';
+            copyBtn.classList.remove('is-copied');
+          }, 2000);
+        } catch {
+          copyBtn.textContent = 'Copy failed';
+        }
+      });
     }
   </script>
 </Base>
