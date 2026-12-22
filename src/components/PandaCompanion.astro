@@ -1,0 +1,510 @@
+---
+// Interactive baby panda companion for the site footer (available on all pages).
+// Quiet at rest, plushy and playful when tapped: cycles through lazing, munching
+// bamboo, roly-poly tumble, and happy wave — with optional soft Web Audio sounds.
+---
+<div class="panda-companion" data-panda-companion data-mood="nap">
+  <button
+    type="button"
+    class="panda-stage"
+    data-panda-trigger
+    aria-label="Baby panda companion — click to play"
+    title="Tap the baby panda"
+  >
+    <svg
+      class="panda-svg"
+      viewBox="0 0 184 96"
+      width="184"
+      height="96"
+      role="img"
+      aria-hidden="true"
+    >
+      <!-- Quiet ground line & tiny bamboo grass tuft -->
+      <line x1="12" y1="84" x2="172" y2="84" stroke="var(--line, #e6e4d9)" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M24 84 C23 78, 20 75, 18 73 M26 84 C27 77, 30 74, 32 72" stroke="var(--accent, #1d7a4f)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.65" />
+      <path d="M158 84 C157 79, 155 76, 153 74 M160 84 C162 78, 164 76, 166 74" stroke="var(--accent, #1d7a4f)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.65" />
+
+      <!-- Soft ground shadow (flat warm paper tone, no blur/gradient) -->
+      <ellipse class="panda-shadow" cx="92" cy="84" rx="28" ry="3.5" fill="var(--line, #e6e4d9)" />
+
+      <!-- Main baby panda character group -->
+      <g class="panda-actor">
+        <!-- Chubby body -->
+        <ellipse class="panda-body" cx="92" cy="64" rx="22" ry="18" fill="#ffffff" stroke="#100f0f" stroke-width="2.2" />
+        <!-- Shoulder band -->
+        <path d="M72 57 C80 51, 104 51, 112 57 C110 64, 74 64, 72 57 Z" fill="#100f0f" />
+        <!-- Little feet -->
+        <ellipse class="foot-l" cx="78" cy="79" rx="7.5" ry="5.5" fill="#100f0f" />
+        <ellipse class="foot-r" cx="106" cy="79" rx="7.5" ry="5.5" fill="#100f0f" />
+        <circle cx="78" cy="79.5" r="2.2" fill="#fffcf0" opacity="0.55" />
+        <circle cx="106" cy="79.5" r="2.2" fill="#fffcf0" opacity="0.55" />
+
+        <!-- Left paw (waves in wave mode, holds bamboo in munch mode) -->
+        <g class="paw-left">
+          <ellipse cx="70" cy="63" rx="6.5" ry="5" fill="#100f0f" transform="rotate(-24 70 63)" />
+        </g>
+
+        <!-- Right paw -->
+        <g class="paw-right">
+          <ellipse cx="114" cy="63" rx="6.5" ry="5" fill="#100f0f" transform="rotate(24 114 63)" />
+        </g>
+
+        <!-- Head group -->
+        <g class="panda-head">
+          <!-- Plush round ears -->
+          <circle class="ear-l" cx="72" cy="24" r="8.5" fill="#100f0f" />
+          <circle class="ear-r" cx="112" cy="24" r="8.5" fill="#100f0f" />
+          <!-- Big baby head -->
+          <ellipse cx="92" cy="40" rx="25" ry="21.5" fill="#ffffff" stroke="#100f0f" stroke-width="2.2" />
+
+          <!-- Eye patches -->
+          <ellipse cx="81.5" cy="39.5" rx="6.2" ry="7.4" fill="#100f0f" transform="rotate(-16 81.5 39.5)" />
+          <ellipse cx="102.5" cy="39.5" rx="6.2" ry="7.4" fill="#100f0f" transform="rotate(16 102.5 39.5)" />
+
+          <!-- Eyes: open (wave / roll) -->
+          <g class="eyes-open">
+            <circle cx="82.5" cy="38.5" r="2.3" fill="#ffffff" />
+            <circle cx="80.5" cy="41.2" r="0.9" fill="#ffffff" />
+            <circle cx="101.5" cy="38.5" r="2.3" fill="#ffffff" />
+            <circle cx="103.5" cy="41.2" r="0.9" fill="#ffffff" />
+          </g>
+
+          <!-- Eyes: happy arcs (munch) -->
+          <g class="eyes-happy">
+            <path d="M78.5 40 Q81.5 36.2 84.5 40" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" />
+            <path d="M99.5 40 Q102.5 36.2 105.5 40" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- Eyes: sleepy closed (nap) -->
+          <g class="eyes-sleepy">
+            <path d="M78.5 40.5 Q81.5 43.2 84.5 40.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none" />
+            <path d="M99.5 40.5 Q102.5 43.2 105.5 40.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- Soft plushy blush cheeks -->
+          <ellipse cx="73.5" cy="46.5" rx="3.8" ry="2.2" fill="#e8a598" opacity="0.65" />
+          <ellipse cx="110.5" cy="46.5" rx="3.8" ry="2.2" fill="#e8a598" opacity="0.65" />
+
+          <!-- Tiny button nose & sweet smile -->
+          <ellipse cx="92" cy="46.2" rx="3.4" ry="2.3" fill="#100f0f" />
+          <path class="mouth-calm" d="M88.5 50.2 Q92 53 95.5 50.2" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <ellipse class="mouth-munch" cx="92" cy="51.2" rx="3.2" ry="2.4" fill="#100f0f" />
+        </g>
+
+        <!-- Bamboo stalk (visible in munch mode) -->
+        <g class="prop-bamboo">
+          <line x1="103" y1="68" x2="127" y2="38" stroke="#1d7a4f" stroke-width="4" stroke-linecap="round" />
+          <line x1="110" y1="59" x2="113" y2="61.5" stroke="#fffcf0" stroke-width="1.4" />
+          <line x1="118" y1="49" x2="121" y2="51.5" stroke="#fffcf0" stroke-width="1.4" />
+          <path d="M123 43 C129 39, 134 41, 132 46 C128 48, 124 46, 123 43 Z" fill="#1d7a4f" />
+          <path d="M119 46 C117 39, 121 34, 125 37 C125 41, 122 45, 119 46 Z" fill="#1d7a4f" />
+        </g>
+      </g>
+
+      <!-- Floating sleep Zzz (nap mode) -->
+      <g class="fx-zzz" fill="var(--muted, #6f6e69)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">
+        <text class="z1" x="122" y="28" font-size="11">z</text>
+        <text class="z2" x="131" y="20" font-size="13">z</text>
+        <text class="z3" x="142" y="13" font-size="10">z</text>
+      </g>
+
+      <!-- Tiny bamboo crunch sparkles (munch mode) -->
+      <g class="fx-munch" stroke="#1d7a4f" stroke-width="1.6" stroke-linecap="round" fill="none">
+        <line x1="105" y1="30" x2="108" y2="25" />
+        <line x1="111" y1="33" x2="116" y2="30" />
+      </g>
+
+      <!-- Happy sprout/heart pop (wave mode) -->
+      <g class="fx-happy">
+        <path d="M92 14 C92 9, 87 6, 84 8 C84 12, 88 14, 92 14 Z" fill="#1d7a4f" />
+        <path d="M92 14 C92 9, 97 6, 100 8 C100 12, 96 14, 92 14 Z" fill="#1d7a4f" />
+        <line x1="92" y1="14" x2="92" y2="19" stroke="#1d7a4f" stroke-width="1.6" stroke-linecap="round" />
+      </g>
+    </svg>
+  </button>
+
+  <div class="panda-meta">
+    <span class="panda-status" data-panda-status aria-live="polite">lazing · tap me</span>
+    <button
+      type="button"
+      class="panda-sound-btn"
+      data-panda-sound
+      aria-pressed="true"
+      aria-label="Toggle panda sound effects"
+      title="Sound on (click to mute)"
+    >
+      <svg class="ico-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.8 5.5a9 9 0 0 1 0 13" />
+      </svg>
+      <svg class="ico-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .panda-companion {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    user-select: none;
+  }
+
+  .panda-stage {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 0.15rem 0.35rem 0;
+    cursor: pointer;
+    min-height: 44px;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .panda-stage:hover {
+    background: var(--surface, #f2f0e5);
+    border-color: var(--line, #e6e4d9);
+  }
+
+  .panda-stage:focus-visible,
+  .panda-sound-btn:focus-visible {
+    outline: 2px solid var(--accent, #1d7a4f);
+    outline-offset: 2px;
+  }
+
+  .panda-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .panda-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .panda-status {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--muted, #6f6e69);
+  }
+
+  .panda-sound-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--line, #e6e4d9);
+    background: var(--bg, #fffcf0);
+    color: var(--muted, #6f6e69);
+    cursor: pointer;
+    padding: 0;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .panda-sound-btn:hover {
+    border-color: var(--accent, #1d7a4f);
+    color: var(--accent, #1d7a4f);
+  }
+
+  .panda-sound-btn[aria-pressed="true"] .ico-off { display: none; }
+  .panda-sound-btn[aria-pressed="false"] .ico-on { display: none; }
+  .panda-sound-btn[aria-pressed="false"] { opacity: 0.65; }
+
+  /* Default visibility of mood-specific parts */
+  .eyes-open,
+  .eyes-happy,
+  .eyes-sleepy,
+  .mouth-munch,
+  .prop-bamboo,
+  .fx-zzz,
+  .fx-munch,
+  .fx-happy {
+    display: none;
+  }
+
+  .panda-actor {
+    transform-origin: 92px 62px;
+  }
+  .panda-head {
+    transform-origin: 92px 52px;
+  }
+  .paw-left {
+    transform-origin: 73px 62px;
+  }
+  .paw-right {
+    transform-origin: 111px 62px;
+  }
+  .prop-bamboo {
+    transform-origin: 108px 62px;
+  }
+
+  /* --- MOOD 1: NAP (lazing gently) --- */
+  [data-mood="nap"] .eyes-sleepy,
+  [data-mood="nap"] .fx-zzz {
+    display: inline;
+  }
+  [data-mood="nap"] .panda-actor {
+    animation: panda-breathe 3.4s ease-in-out infinite;
+  }
+  [data-mood="nap"] .panda-head {
+    transform: translateY(3px) rotate(-4deg);
+  }
+  [data-mood="nap"] .z1 { animation: float-z 2.8s ease-in-out infinite; }
+  [data-mood="nap"] .z2 { animation: float-z 2.8s ease-in-out 0.6s infinite; }
+  [data-mood="nap"] .z3 { animation: float-z 2.8s ease-in-out 1.2s infinite; }
+
+  /* --- MOOD 2: MUNCH (eating bamboo happily) --- */
+  [data-mood="munch"] .eyes-happy,
+  [data-mood="munch"] .mouth-munch,
+  [data-mood="munch"] .prop-bamboo,
+  [data-mood="munch"] .fx-munch {
+    display: inline;
+  }
+  [data-mood="munch"] .mouth-calm {
+    display: none;
+  }
+  [data-mood="munch"] .panda-head {
+    animation: panda-chew 0.52s ease-in-out infinite;
+  }
+  [data-mood="munch"] .prop-bamboo {
+    animation: bamboo-nibble 0.52s ease-in-out infinite;
+  }
+  [data-mood="munch"] .paw-right {
+    transform: translate(-4px, -2px) rotate(-14deg);
+  }
+  [data-mood="munch"] .fx-munch {
+    animation: crunch-pop 0.52s ease-in-out infinite;
+  }
+
+  /* --- MOOD 3: ROLL (playful roly-poly tumble) --- */
+  [data-mood="roll"] .eyes-open {
+    display: inline;
+  }
+  [data-mood="roll"] .panda-actor {
+    animation: panda-tumble 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1;
+  }
+  [data-mood="roll"] .panda-shadow {
+    animation: shadow-tumble 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1;
+  }
+
+  /* --- MOOD 4: WAVE (happy plushy greeting) --- */
+  [data-mood="wave"] .eyes-open,
+  [data-mood="wave"] .fx-happy {
+    display: inline;
+  }
+  [data-mood="wave"] .panda-actor {
+    animation: panda-bounce 0.9s ease-in-out infinite;
+  }
+  [data-mood="wave"] .paw-left {
+    animation: paw-wave 0.5s ease-in-out infinite;
+  }
+  [data-mood="wave"] .fx-happy {
+    transform-origin: 92px 16px;
+    animation: sprout-pop 0.9s ease-in-out infinite;
+  }
+
+  @keyframes panda-breathe {
+    0%, 100% { transform: translateY(3px) scale(1, 0.97); }
+    50% { transform: translateY(1px) scale(1.02, 1.01); }
+  }
+
+  @keyframes float-z {
+    0% { opacity: 0; transform: translate(0, 4px); }
+    35% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(6px, -10px); }
+  }
+
+  @keyframes panda-chew {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(1.8px) scaleY(0.97); }
+  }
+
+  @keyframes bamboo-nibble {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-6deg) translate(-1px, 1px); }
+  }
+
+  @keyframes crunch-pop {
+    0%, 100% { opacity: 0.25; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+
+  @keyframes panda-tumble {
+    0% { transform: translateX(0) rotate(0deg); }
+    20% { transform: translateX(-16px) translateY(-5px) rotate(-45deg); }
+    65% { transform: translateX(26px) translateY(-4px) rotate(320deg); }
+    85% { transform: translateX(4px) translateY(2px) rotate(368deg); }
+    100% { transform: translateX(0) translateY(0) rotate(360deg); }
+  }
+
+  @keyframes shadow-tumble {
+    0%, 100% { transform: translateX(0) scaleX(1); }
+    20% { transform: translateX(-16px) scaleX(0.82); }
+    65% { transform: translateX(26px) scaleX(0.85); }
+  }
+
+  @keyframes panda-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes paw-wave {
+    0%, 100% { transform: translate(-4px, -14px) rotate(34deg); }
+    50% { transform: translate(-6px, -16px) rotate(62deg); }
+  }
+
+  @keyframes sprout-pop {
+    0%, 100% { transform: scale(0.92) translateY(1px); }
+    50% { transform: scale(1.1) translateY(-2px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panda-actor,
+    .panda-head,
+    .paw-left,
+    .prop-bamboo,
+    .panda-shadow,
+    .z1, .z2, .z3,
+    .fx-munch,
+    .fx-happy {
+      animation: none !important;
+    }
+    [data-mood="wave"] .paw-left {
+      transform: translate(-5px, -15px) rotate(48deg);
+    }
+  }
+</style>
+
+<script>
+  const MOODS = [
+    { id: 'nap', label: 'lazing · tap me' },
+    { id: 'munch', label: 'munching bamboo' },
+    { id: 'roll', label: 'roly-poly!' },
+    { id: 'wave', label: 'happy panda!' },
+  ];
+
+  const STORAGE_KEY = 'kdpan:panda-sound';
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // Soft, plushy Web Audio micro-sounds — zero external files, gentle volume.
+  function playMoodSound(mood) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const chime = (freq, start, dur, vol = 0.08, type = 'sine', endFreq = null) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(vol, start + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    };
+
+    const crunch = (start) => {
+      const len = Math.floor(ctx.sampleRate * 0.055);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, start);
+      filter.Q.setValueAtTime(1.8, start);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.11, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.055);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(start);
+    };
+
+    if (mood === 'munch') {
+      crunch(now);
+      crunch(now + 0.14);
+      chime(587.33, now + 0.24, 0.14, 0.06, 'triangle', 659.25);
+    } else if (mood === 'roll') {
+      chime(392.0, now, 0.12, 0.07, 'sine', 523.25);
+      chime(523.25, now + 0.11, 0.12, 0.07, 'sine', 659.25);
+      chime(659.25, now + 0.22, 0.18, 0.07, 'triangle', 523.25);
+    } else if (mood === 'wave') {
+      // Bubbly baby-panda happy giggle chirp (3 rising warm notes)
+      chime(587.33, now, 0.09, 0.07, 'sine', 698.46);
+      chime(698.46, now + 0.09, 0.09, 0.075, 'sine', 880.0);
+      chime(783.99, now + 0.18, 0.16, 0.07, 'triangle', 1046.5);
+    } else {
+      // Sleepy cozy sigh
+      chime(440.0, now, 0.16, 0.055, 'sine', 349.23);
+      chime(329.63, now + 0.15, 0.22, 0.045, 'sine', 293.66);
+    }
+  }
+
+  document.querySelectorAll('[data-panda-companion]').forEach((root) => {
+    const trigger = root.querySelector('[data-panda-trigger]');
+    const status = root.querySelector('[data-panda-status]');
+    const soundBtn = root.querySelector('[data-panda-sound]');
+    let index = 0;
+
+    let soundOn = true;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'off') soundOn = false;
+    } catch {}
+
+    const syncSoundBtn = () => {
+      if (!soundBtn) return;
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundBtn.title = soundOn ? 'Sound on (click to mute)' : 'Sound muted (click to unmute)';
+    };
+    syncSoundBtn();
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        try { localStorage.setItem(STORAGE_KEY, soundOn ? 'on' : 'off'); } catch {}
+        syncSoundBtn();
+        if (soundOn) playMoodSound('wave');
+      });
+    }
+
+    if (trigger) {
+      trigger.addEventListener('click', () => {
+        index = (index + 1) % MOODS.length;
+        const next = MOODS[index];
+        // Re-trigger one-shot roll animation cleanly
+        root.setAttribute('data-mood', next.id);
+        if (status) status.textContent = next.label;
+        if (soundOn) playMoodSound(next.id);
+      });
+    }
+  });
+</script>
