@@ -12,3 +12,6 @@ push/deploy.
 - Verify with `npm run build`; check `dist/` for the page, inline SVG
   diagrams, and that drafts stay out.
 - Public identity is `kdpan` only. No real name on pages or posts.
+- **Projects are private by default (owner rule, 2026-12-22):** no project
+  information in the site UI (no projects page/section) without the owner's
+  explicit permission for that specific project content.
