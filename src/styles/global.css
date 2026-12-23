@@ -619,4 +619,5 @@ article li { margin-bottom: 0.5rem; }
   .lede { font-size: 1.12rem; }
   nav.main { margin-left: 0; }
   main { padding-top: 1.75rem; }
+  footer.site { padding-bottom: 8.5rem; }
 }
