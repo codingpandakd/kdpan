@@ -3,6 +3,7 @@ title: "One brain, many agents: stop re-explaining yourself to every AI tool"
 description: "I use several AI agents. Each one used to start from zero. Here's the shared second brain I built so they all work from the same context — and how you can copy the idea."
 date: 2026-12-19
 kicker: "Workflow · Interactive"
+stage: budding
 ---
 
 import Callout from '../../components/Callout.astro';
@@ -12,6 +13,9 @@ import RepoExplorer from '../../components/RepoExplorer.astro';
 import Compare from '../../components/Compare.astro';
 import NotThis from '../../components/NotThis.astro';
 import Quiz from '../../components/Quiz.astro';
+import PandaNote from '../../components/PandaNote.astro';
+import Predict from '../../components/Predict.astro';
+import Term from '../../components/Term.astro';
 
 <p class="lede">I use several AI agents — each one good at different things. For a long time, there was a stupid problem underneath all of it: every single one started from zero.</p>
 
@@ -25,13 +29,17 @@ I'd explain a problem to one agent, make decisions with it, then open another ag
 
 If you use more than one AI tool, you probably know this feeling. The tools are smart. The system around them is not.
 
+<PandaNote mood="curious">Why not just stick to one agent for everything?</PandaNote>
+
+Because each one is good at different things, and even a single agent starts fresh in every new session. The problem isn't how many tools you use. It's that the context lives in your head and in old chat tabs, not anywhere the agents can read. Press play and watch who carries it.
+
 <SecondBrainDiagram />
 
 ## The plain explanation
 
 The fix is boring, and that's why it works: **one shared home for context that every agent reads before working and updates after.**
 
-Mine is a private Git repo full of plain markdown files. No database. No special app. Just text files, versioned with Git, so every change is tracked and nothing is lost if a laptop dies.
+Mine is a private <Term def="Git is a tool that saves every version of a set of files, so you can see what changed, when, and undo anything.">Git</Term> repo full of plain <Term def="Markdown is plain text with light formatting, like # for a heading. Any person or AI can read it, and it never needs a special app.">markdown</Term> files. No database. No special app. Just text files, versioned with Git, so every change is tracked and nothing is lost if a laptop dies.
 
 One agent — **Monty** — is the chief of staff. Not another specialist, but the one who keeps the notebook tidy: the task list current, the open loops visible, the routine actually running. The other agents are specialists who read the notebook, do their work, and write back what changed.
 
@@ -41,7 +49,15 @@ Tap a file below to see the shape of the notebook and who reads or writes each l
 
 ## A real example: day-to-day handoff
 
-Toggle between how switching agents used to feel and what changes once the research and constraints live in the repo.
+<Predict
+  question="Day 2. You open a different agent to continue yesterday's research. Without a shared notebook, what happens first?"
+  options={[
+    { text: 'It already knows what you decided yesterday.' },
+    { text: 'It asks the first agent what happened.' },
+    { text: 'You spend the first ten minutes re-pasting old chats.', ok: true },
+  ]}
+  answer="Agents don't talk to each other, and chat threads don't travel between tools. So you become the cable between them, every single time. Toggle below to see what changes once the context lives in the repo."
+/>
 
 <Compare
   a={{
@@ -59,6 +75,10 @@ Toggle between how switching agents used to feel and what changes once the resea
     meta: 'Every new agent multiplies the messenger tax.',
   }}
 />
+
+<PandaNote mood="aha">Oh, so the agents never talk to each other. They all just talk to the notebook.</PandaNote>
+
+Exactly. That's the whole trick, and it's why adding a sixth agent costs nothing.
 
 ## The steps
 
@@ -79,7 +99,7 @@ You don't need my exact setup. The shape is what matters:
   { title: 'Not a fancy tool first', body: 'A perfect taxonomy or vector database with no real notes helps nobody. Start with four plain files today.' },
 ]} />
 
-One hard security rule alongside those: **never put secrets in the repo.** Passwords, tokens, and API keys never go in the notebook — use each platform's proper connection flow instead.
+<PandaNote mood="careful">One hard rule: **never put secrets in the repo.** Passwords, tokens and API keys never go in the notebook. Use each platform's proper connection flow instead.</PandaNote>
 
 ## Check yourself
 

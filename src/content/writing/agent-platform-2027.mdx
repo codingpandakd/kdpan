@@ -3,6 +3,7 @@ title: "The agent platform of 2027, explained simply"
 description: "One day, most software you touch may be built and run by agents, on one shared platform. Here is what that platform needs, layer by layer."
 date: 2026-12-22
 kicker: "Systems · Interactive"
+stage: seedling
 ---
 
 import Callout from '../../components/Callout.astro';
@@ -12,6 +13,10 @@ import SessionsDiagram from '../../components/SessionsDiagram.astro';
 import Stepper from '../../components/Stepper.astro';
 import NotThis from '../../components/NotThis.astro';
 import Quiz from '../../components/Quiz.astro';
+import GardenFactory from '../../components/GardenFactory.astro';
+import PandaNote from '../../components/PandaNote.astro';
+import Predict from '../../components/Predict.astro';
+import Term from '../../components/Term.astro';
 
 export const layers = [
   {
@@ -74,6 +79,10 @@ export const layers = [
 
 Most software today is a factory: one fixed process, same for every customer. The post argues the next platform is a garden bed. A team plants its own seeds — its data, rules and habits — and agents, people and business signals cultivate what grows.
 
+<GardenFactory />
+
+Now flip between the two and notice where the customisation lives.
+
 <Compare
   a={{
     label: 'Garden',
@@ -93,6 +102,10 @@ Most software today is a factory: one fixed process, same for every customer. Th
 
 ## The whole picture
 
+<PandaNote mood="curious">Eight layers? Do I have to remember all of them?</PandaNote>
+
+No. Skim the map once, then tap only the layers you are curious about. Each one answers a single plain question.
+
 Eight pieces have to work together. Humans stay in charge through an inbox and team-shaped views; agents do the work on their own computers and shared files; events and workflows keep work moving even when nobody is typing a prompt.
 
 <PlatformMap group="platform-2027" />
@@ -105,7 +118,17 @@ Click any layer on the map above or in the list below. Each one answers a simple
 
 ## Why sessions are not conversations
 
-Layer 4 is the quiet trap most early agent tools fall into: assuming one chat thread equals one unit of work. The moment an agent spins up background tasks — or two teams want to inspect the same work — that 1:1 link breaks.
+<Predict
+  question="In one chat, you ask an agent to research three competitors at the same time. How many units of work is that?"
+  options={[
+    { text: 'One. It is one chat, so it is one piece of work.' },
+    { text: 'Three. Each parallel task is its own session.', ok: true },
+    { text: 'None, until you reply to the agent.' },
+  ]}
+  answer="Three sessions living inside one conversation. A chat thread is just where you talk; the sessions are the work itself, and they can keep running in the background."
+/>
+
+Layer 4 is the quiet trap most early agent tools fall into: assuming one chat thread equals one unit of <Term def="A session is one piece of work an agent is doing. It can run in the background, outlive the chat that started it, and show up in more than one conversation.">work</Term>. The moment an agent spins up background tasks — or two teams want to inspect the same work — that 1:1 link breaks.
 
 <SessionsDiagram />
 

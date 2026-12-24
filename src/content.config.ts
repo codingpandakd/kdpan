@@ -12,6 +12,9 @@ const writing = defineCollection({
     date: z.coerce.date(),
     kicker: z.string().optional(),
     draft: z.boolean().default(false),
+    // Digital-garden growth stage (shown instead of dates):
+    // seedling = early/rough, budding = useful & still tended, evergreen = settled.
+    stage: z.enum(['seedling', 'budding', 'evergreen']).default('budding'),
   }),
 });
 

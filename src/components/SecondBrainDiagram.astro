@@ -1,84 +1,222 @@
 ---
-// Side-by-side editorial SVG comparing scattered agent chats vs. one shared Git repo.
+// Before/after: you as the tired messenger vs one shared notebook.
+// Press play to watch who carries the context. Left: every hand-off goes
+// through you (the counter climbs, the panda sweats). Right: one agent writes
+// a decision once, and every other agent reads it from the repo.
+// Reduced motion: play jumps straight to the end state.
+const left = [
+  { id: 'l-claude', label: 'Claude', x: 28, y: 48 },
+  { id: 'l-codex', label: 'Codex', x: 216, y: 48 },
+  { id: 'l-anti', label: 'Antigravity', x: 28, y: 196 },
+  { id: 'l-open', label: 'OpenCode', x: 216, y: 196 },
+  { id: 'l-kilo', label: 'Kilo Code', x: 122, y: 226 },
+];
+const right = [
+  { id: 'r-claude', label: 'Claude', x: 368, y: 48 },
+  { id: 'r-codex', label: 'Codex', x: 556, y: 48 },
+  { id: 'r-anti', label: 'Antigravity', x: 368, y: 196 },
+  { id: 'r-open', label: 'OpenCode', x: 556, y: 196 },
+];
 ---
-<figure class="figure">
-  <svg viewBox="0 0 680 286" role="img" aria-label="Before and after diagram: without a shared brain you re-explain context to each agent; with a shared Git repo every agent reads and updates the same notebook.">
-    <!-- Divider -->
-    <line x1="340" y1="16" x2="340" y2="270" stroke="#e6e4d9" stroke-width="1.25" />
+<figure class="figure flow-figure" data-flow>
+  <svg viewBox="0 0 680 316" role="img" aria-label="Before and after diagram: without a shared brain you carry context to each agent yourself; with a shared Git repo, an agent writes a decision once and every other agent reads it.">
+    <defs>
+      <filter id="sb-sketch" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" />
+      </filter>
+    </defs>
+
+    <line x1="340" y1="16" x2="340" y2="300" stroke="#e6e4d9" stroke-width="1.25" />
 
     <!-- LEFT: BEFORE -->
-    <text x="20" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#6f6e69">BEFORE · YOU ARE THE MESSENGER</text>
-
-    <!-- Tangled dashed lines from You to 5 isolated agents -->
-    <g stroke="#c96f4a" stroke-width="1.25" stroke-dasharray="4 3" fill="none" opacity="0.85">
-      <path d="M170 124 L76 74" />
-      <path d="M170 124 L264 74" />
-      <path d="M170 154 L76 206" />
-      <path d="M170 154 L264 206" />
-      <path d="M170 162 L170 226" />
+    <text x="20" y="24" class="flow-kicker" fill="#6f6e69">BEFORE · YOU ARE THE MESSENGER</text>
+    <g filter="url(#sb-sketch)">
+      <g stroke="#c96f4a" stroke-width="1.25" stroke-dasharray="4 3" fill="none" opacity="0.85">
+        <path d="M170 124 L76 74" />
+        <path d="M170 124 L264 74" />
+        <path d="M170 154 L76 206" />
+        <path d="M170 154 L264 206" />
+        <path d="M170 162 L170 226" />
+      </g>
+      {left.map((n) => (
+        <rect data-node={n.id} class="flow-node is-before" x={n.x} y={n.y} width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
+      ))}
+      <rect x="110" y="112" width="120" height="56" rx="12" fill="#fffcf0" stroke="#100f0f" stroke-width="1.5" />
+    </g>
+    <g class="flow-labels" text-anchor="middle">
+      {left.map((n) => <text x={n.x + 48} y={n.y + 20}>{n.label}</text>)}
     </g>
 
-    <!-- Isolated agent pills -->
-    <g font-family="ui-sans-system, system-ui, sans-serif" font-size="11.5" text-anchor="middle">
-      <rect x="28" y="48" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
-      <text x="76" y="68" fill="#100f0f">Claude</text>
-
-      <rect x="216" y="48" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
-      <text x="264" y="68" fill="#100f0f">Codex</text>
-
-      <rect x="28" y="196" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
-      <text x="76" y="216" fill="#100f0f">Antigravity</text>
-
-      <rect x="216" y="196" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
-      <text x="264" y="216" fill="#100f0f">OpenCode</text>
-
-      <rect x="122" y="226" width="96" height="32" rx="8" fill="#f2f0e5" stroke="#cecdc3" stroke-width="1.2" />
-      <text x="170" y="246" fill="#100f0f">Kilo Code</text>
+    <!-- You, drawn as a tired panda -->
+    <g class="flow-you" aria-hidden="true">
+      <circle cx="129" cy="128" r="5" fill="#100f0f" />
+      <circle cx="151" cy="128" r="5" fill="#100f0f" />
+      <ellipse cx="140" cy="140" rx="14" ry="12.5" fill="#fffcf0" stroke="#100f0f" stroke-width="1.8" />
+      <ellipse cx="134.5" cy="139" rx="3.2" ry="3.8" fill="#100f0f" transform="rotate(-18 134.5 139)" />
+      <ellipse cx="145.5" cy="139" rx="3.2" ry="3.8" fill="#100f0f" transform="rotate(18 145.5 139)" />
+      <path d="M131 135.2 h6.5 M143 135.2 h6.5" stroke="#fffcf0" stroke-width="1.6" />
+      <path d="M137 147 q3 -2 6 0" fill="none" stroke="#100f0f" stroke-width="1.4" stroke-linecap="round" />
+      <path class="flow-sweat" data-sweat d="M156 128 q3 4 0 6 q-3 -2 0 -6z" fill="#6f6e69" opacity="0" />
     </g>
+    <text x="190" y="137" text-anchor="middle" class="flow-title">You</text>
+    <text x="190" y="153" text-anchor="middle" class="flow-sub" fill="#c96f4a">re-pasting</text>
 
-    <!-- Center: You (overloaded) -->
-    <rect x="114" y="114" width="112" height="52" rx="10" fill="#fffcf0" stroke="#100f0f" stroke-width="1.5" />
-    <text x="170" y="136" text-anchor="middle" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500" fill="#100f0f">You</text>
-    <text x="170" y="154" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#c96f4a">re-pasting context</text>
+    <circle data-pkt-left r="5" cx="170" cy="140" fill="#c96f4a" opacity="0" />
+
+    <text x="170" y="296" text-anchor="middle" class="flow-count" fill="#c96f4a" data-count-left>re-explained: 0×</text>
 
     <!-- RIGHT: AFTER -->
-    <text x="364" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#1d7a4f">AFTER · ONE SHARED NOTEBOOK</text>
-
-    <!-- Clean solid connectors to Shared Repo -->
-    <g stroke="#1d7a4f" stroke-width="1.4" fill="none">
-      <path d="M510 112 L416 74" />
-      <path d="M510 112 L604 74" />
-      <path d="M510 166 L416 204" />
-      <path d="M510 166 L604 204" />
-      <path d="M510 172 L510 226" />
+    <text x="364" y="24" class="flow-kicker" fill="#1d7a4f">AFTER · ONE SHARED NOTEBOOK</text>
+    <g filter="url(#sb-sketch)">
+      <g stroke="#1d7a4f" stroke-width="1.4" fill="none">
+        <path d="M510 112 L416 74" />
+        <path d="M510 112 L604 74" />
+        <path d="M510 166 L416 204" />
+        <path d="M510 166 L604 204" />
+        <path d="M510 172 L510 226" />
+      </g>
+      {right.map((n) => (
+        <rect data-node={n.id} class="flow-node is-after" x={n.x} y={n.y} width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
+      ))}
+      <rect data-node="r-monty" class="flow-node is-after" x="444" y="226" width="132" height="36" rx="8" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.4" />
+      <rect data-node="r-repo" class="flow-node is-repo" x="432" y="110" width="156" height="62" rx="11" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.8" />
     </g>
-
-    <!-- Connected specialist agents -->
-    <g font-family="ui-sans-system, system-ui, sans-serif" font-size="11.5" text-anchor="middle">
-      <rect x="368" y="48" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
-      <text x="416" y="68" fill="#100f0f">Claude</text>
-
-      <rect x="556" y="48" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
-      <text x="604" y="68" fill="#100f0f">Codex</text>
-
-      <rect x="368" y="196" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
-      <text x="416" y="216" fill="#100f0f">Antigravity</text>
-
-      <rect x="556" y="196" width="96" height="32" rx="8" fill="#fffcf0" stroke="#1d7a4f" stroke-width="1.2" />
-      <text x="604" y="216" fill="#100f0f">OpenCode</text>
+    <g class="flow-labels" text-anchor="middle">
+      {right.map((n) => <text x={n.x + 48} y={n.y + 20}>{n.label}</text>)}
+      <text x="510" y="243" font-weight="600">Monty</text>
     </g>
+    <text x="510" y="256" text-anchor="middle" class="flow-sub" fill="#1d7a4f">keeps it tidy</text>
+    <text x="510" y="136" text-anchor="middle" class="flow-title">Shared Git repo</text>
+    <text x="510" y="155" text-anchor="middle" class="flow-sub" fill="#1d7a4f" data-repo-sub>plain markdown</text>
 
-    <!-- Monty (Chief of staff, tidying the repo) -->
-    <rect x="444" y="226" width="132" height="36" rx="8" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.4" />
-    <text x="510" y="243" text-anchor="middle" font-family="ui-sans-system, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#100f0f">Monty</text>
-    <text x="510" y="256" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#1d7a4f">keeps it tidy</text>
+    <circle data-pkt-right r="5" cx="510" cy="141" fill="#1d7a4f" opacity="0" />
+    <circle data-pkt-fan r="4.5" cx="510" cy="141" fill="#1d7a4f" opacity="0" />
+    <circle data-pkt-fan r="4.5" cx="510" cy="141" fill="#1d7a4f" opacity="0" />
+    <circle data-pkt-fan r="4.5" cx="510" cy="141" fill="#1d7a4f" opacity="0" />
+    <circle data-pkt-fan r="4.5" cx="510" cy="141" fill="#1d7a4f" opacity="0" />
 
-    <!-- Center: Shared Git Repo -->
-    <rect x="432" y="110" width="156" height="62" rx="11" fill="#e3efe7" stroke="#1d7a4f" stroke-width="1.8" />
-    <text x="510" y="136" text-anchor="middle" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500" fill="#100f0f">Shared Git repo</text>
-    <text x="510" y="155" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#1d7a4f">plain markdown</text>
+    <text x="510" y="296" text-anchor="middle" class="flow-count" fill="#1d7a4f" data-count-right>re-explained: 0× · decisions saved: 0</text>
   </svg>
+  <div class="flow-controls">
+    <button type="button" class="flow-play" data-flow-play>
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+      <span data-flow-play-label>Play a day of work</span>
+    </button>
+    <span class="flow-hint">Watch who carries the context.</span>
+  </div>
   <figcaption>
-    Left: every new tool multiplies your copy-paste tax. Right: every agent reads before working and writes back decisions after, while Monty keeps the notebook clean.
+    Left: every hand-off goes through you, so every new tool adds another round of copy-paste. Right: an agent writes the decision down once, and every other agent reads it from the repo, while Monty keeps the notebook clean.
   </figcaption>
 </figure>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const move = (el, from, to, dur) => new Promise((resolve) => {
+    el.setAttribute('opacity', '1');
+    if (reduce) {
+      el.setAttribute('cx', String(to[0]));
+      el.setAttribute('cy', String(to[1]));
+      resolve();
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      el.setAttribute('cx', String(from[0] + (to[0] - from[0]) * e));
+      el.setAttribute('cy', String(from[1] + (to[1] - from[1]) * e));
+      if (p < 1) requestAnimationFrame(step); else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+
+  document.querySelectorAll('[data-flow]').forEach((root) => {
+    const btn = root.querySelector('[data-flow-play]');
+    const btnLabel = root.querySelector('[data-flow-play-label]');
+    const pktL = root.querySelector('[data-pkt-left]');
+    const pktR = root.querySelector('[data-pkt-right]');
+    const fans = [...root.querySelectorAll('[data-pkt-fan]')];
+    const countL = root.querySelector('[data-count-left]');
+    const countR = root.querySelector('[data-count-right]');
+    const sweat = root.querySelector('[data-sweat]');
+    const repoSub = root.querySelector('[data-repo-sub]');
+    const node = (id) => root.querySelector(`[data-node="${id}"]`);
+    const hit = (id) => {
+      const n = node(id);
+      if (!n) return;
+      n.classList.remove('is-hit');
+      void n.getBoundingClientRect();
+      n.classList.add('is-hit');
+    };
+    if (!btn) return;
+
+    const YOU = [170, 140];
+    const REPO = [510, 141];
+    const leftTargets = [
+      ['l-claude', [76, 64]], ['l-codex', [264, 64]], ['l-anti', [76, 212]],
+      ['l-open', [264, 212]], ['l-kilo', [170, 242]],
+    ];
+    const rightAgents = {
+      'r-claude': [416, 64], 'r-codex': [604, 64], 'r-anti': [416, 212],
+      'r-open': [604, 212], 'r-monty': [510, 244],
+    };
+
+    const reset = () => {
+      root.querySelectorAll('.is-hit').forEach((n) => n.classList.remove('is-hit'));
+      [pktL, pktR, ...fans].forEach((p) => p && p.setAttribute('opacity', '0'));
+      if (countL) countL.textContent = 're-explained: 0×';
+      if (countR) countR.textContent = 're-explained: 0× · decisions saved: 0';
+      if (sweat) sweat.setAttribute('opacity', '0');
+      if (repoSub) repoSub.textContent = 'plain markdown';
+    };
+
+    const runLeft = async () => {
+      let n = 0;
+      for (const [id, pos] of leftTargets) {
+        await move(pktL, YOU, pos, 520);
+        hit(id);
+        n += 1;
+        if (countL) countL.textContent = `re-explained: ${n}×`;
+        if (sweat) sweat.setAttribute('opacity', String(Math.min(1, n * 0.22)));
+        await move(pktL, pos, YOU, 360);
+        await sleep(120);
+      }
+      pktL.setAttribute('opacity', '0');
+    };
+
+    const runRight = async () => {
+      let saved = 0;
+      for (const writer of ['r-claude', 'r-open']) {
+        const from = rightAgents[writer];
+        hit(writer);
+        await move(pktR, from, REPO, 560);
+        pktR.setAttribute('opacity', '0');
+        hit('r-repo');
+        saved += 1;
+        if (repoSub) repoSub.textContent = `+ decision #${saved}`;
+        if (countR) countR.textContent = `re-explained: 0× · decisions saved: ${saved}`;
+        const readers = Object.keys(rightAgents).filter((k) => k !== writer);
+        await Promise.all(readers.map((id, i) => move(fans[i], REPO, rightAgents[id], 620).then(() => {
+          fans[i].setAttribute('opacity', '0');
+          hit(id);
+        })));
+        await sleep(700);
+      }
+      if (repoSub) repoSub.textContent = 'plain markdown';
+    };
+
+    let running = false;
+    btn.addEventListener('click', async () => {
+      if (running) return;
+      running = true;
+      btn.disabled = true;
+      reset();
+      await Promise.all([runLeft(), runRight()]);
+      running = false;
+      btn.disabled = false;
+      if (btnLabel) btnLabel.textContent = 'Play it again';
+    });
+  });
+</script>
