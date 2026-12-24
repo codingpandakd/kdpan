@@ -13,7 +13,8 @@ Rule: **every visual must teach something, or it is cut.**
   shadows, no 3D (Kami paper rules), respect `prefers-reduced-motion`
 
 ## Article shape (teach, don't decorate)
-Hook question → one-line answer → diagram → step through it interactively →
+Hook question → one-line answer → panda asks the obvious question → drawn
+diagram → predict, then reveal → step through it interactively →
 misconceptions ("Not X") → check yourself → takeaway → sources.
 Write once on kdpan; shorten for X/LinkedIn; email via Substack.
 Article dates stay hidden in the UI (evergreen library); real date in file only.
@@ -26,6 +27,21 @@ Public identity is `kdpan`; keep the real name off pages and posts.
 - `Stepper` — tap-through layers/steps with progress
 - `NotThis` — misconception cards
 - `Quiz` — check-yourself question
+- `PandaNote` — the panda as narrator: the curious reader asking the obvious
+  question out loud (`curious`), the "aha" (`aha`) or a warning (`careful`).
+  Max one per section; it must voice a real reader question, never decorate.
+- `Predict` — guess-before-reveal in the middle of an article (Quiz checks at
+  the end). No red "wrong" state; a guess is never a failure.
+- `Term` — dotted-underline inline definition (hover/focus/tap), so jargon
+  never blocks a beginner or slows an expert.
+- `StageBadge` — garden growth stage (seedling/budding/evergreen) set via the
+  `stage` frontmatter field; shown instead of dates. Legend at `/about/#garden`.
+- Drawn metaphors (`GardenFactory`, animated `SecondBrainDiagram`): when the
+  prose uses a metaphor, draw it. Hand-drawn feel comes from a subtle SVG
+  displacement filter on shapes only (never on text), same thin strokes and
+  tokens. Motion must show cause and effect (who carries context, what grows),
+  is user-triggered for teaching flows, and is off under reduced motion.
+- Backlinks: every article lists "Notes that link here" automatically.
 Articles are `.md` by default; use `.mdx` when an article needs components.
 
 ## Tool layers, one job each

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import StageBadge from '../../components/StageBadge.astro';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -8,10 +9,14 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
 <Base title="writing" description="Articles by kdpan on building with AI agents and learning AI engineering.">
   <h1>Writing</h1>
   <p class="lede">Teach what I learn. Full articles live here; shorter versions go to X, LinkedIn, and Substack.</p>
+  <p class="muted small">This is a garden, not a feed: notes are tended over time. Each one carries a growth stage — <a href="/about/#garden">what the stages mean</a>.</p>
   <ul class="plain">
     {posts.map((post) => (
       <li>
-        {post.data.kicker && <div class="item-kicker">{post.data.kicker}</div>}
+        <div class="item-meta">
+          {post.data.kicker && <div class="item-kicker">{post.data.kicker}</div>}
+          <StageBadge stage={post.data.stage} />
+        </div>
         <div class="item-title"><a href={`/writing/${post.id}/`}>{post.data.title}</a></div>
         <p class="muted">{post.data.description}</p>
       </li>

@@ -526,6 +526,10 @@
         showReaction({ state: 'wink', expression: 'excited', bubbleText: 'nice!', statusText: 'nice!', sound: 'wink' });
       } else if (type === 'quiz-wrong') {
         showReaction({ state: 'thinking', expression: 'confused', bubbleText: 'try again?', statusText: 'hmm…', sound: 'think' });
+      } else if (type === 'predict-right') {
+        showReaction({ state: 'wink', expression: 'excited', bubbleText: 'called it!', statusText: 'sharp!', sound: 'wink' });
+      } else if (type === 'predict-twist') {
+        showReaction({ state: 'thinking', expression: 'confused', bubbleText: 'ooh, twist', statusText: 'plot twist…', sound: 'think' });
       } else if (type === 'finished') {
         showReaction({ state: 'wink', expression: 'excited', bubbleText: 'finished!', statusText: 'good read!', sound: null, duration: 2600 });
       }

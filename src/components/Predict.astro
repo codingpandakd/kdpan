@@ -1,0 +1,42 @@
+---
+// Predict-then-reveal. Ask the reader to guess BEFORE the explanation, so the
+// answer lands as a small surprise instead of a fact to memorise.
+// Different from Quiz: Quiz checks understanding at the end; Predict primes
+// curiosity in the middle. No red "wrong" state — a guess is never a failure.
+// Usage:
+//   <Predict question="..." options={[{text:'...'},{text:'...', ok:true}]}
+//            answer="What actually happens, in two sentences." />
+const { question, options, answer, label = 'Guess first' } = Astro.props;
+---
+<div class="predict" data-predict>
+  <p class="predict-label">{label}</p>
+  <p class="predict-q">{question}</p>
+  <div class="predict-opts" role="group" aria-label="Your guess">
+    {options.map((o) => (
+      <button type="button" data-ok={o.ok ? '1' : '0'} aria-pressed="false">{o.text}</button>
+    ))}
+  </div>
+  <div class="predict-reveal" data-reveal hidden aria-live="polite">
+    <p class="predict-verdict" data-verdict></p>
+    <p class="predict-answer">{answer}</p>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-predict]').forEach((root) => {
+    const buttons = root.querySelectorAll('button[data-ok]');
+    const reveal = root.querySelector('[data-reveal]');
+    const verdict = root.querySelector('[data-verdict]');
+    buttons.forEach((btn) => btn.addEventListener('click', () => {
+      const ok = btn.dataset.ok === '1';
+      buttons.forEach((x) => {
+        x.setAttribute('aria-pressed', String(x === btn));
+        x.classList.toggle('is-answer', x.dataset.ok === '1');
+      });
+      if (verdict) verdict.textContent = ok ? 'You called it.' : 'Most people guess that. Here is the twist:';
+      if (reveal) reveal.hidden = false;
+      window.dispatchEvent(new CustomEvent('kdpan:plush-react', {
+        detail: { type: ok ? 'predict-right' : 'predict-twist' },
+      }));
+    }));
+  });
+</script>

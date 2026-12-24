@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import StageBadge from '../../components/StageBadge.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('writing', ({ data }) => !data.draft))
@@ -19,6 +20,10 @@ export async function getStaticPaths() {
       props: {
         post,
         readMinutes,
+        // Garden backlinks: other articles that link to this one.
+        backlinks: posts
+          .filter((p) => p.id !== post.id && (p.body || '').includes(`/writing/${post.id}/`))
+          .map((p) => ({ id: p.id, title: p.data.title })),
         newerPost: index > 0 ? posts[index - 1] : null,
         olderPost: index < posts.length - 1 ? posts[index + 1] : null,
       },
@@ -26,7 +31,7 @@ export async function getStaticPaths() {
   });
 }
 
-const { post, readMinutes, newerPost, olderPost } = Astro.props;
+const { post, readMinutes, backlinks = [], newerPost, olderPost } = Astro.props;
 const { Content } = await render(post);
 const shareUrl = new URL(`/writing/${post.id}/`, Astro.site).toString();
 const xShareHref = `https://x.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(shareUrl)}`;
@@ -36,8 +41,17 @@ const xShareHref = `https://x.com/intent/tweet?text=${encodeURIComponent(post.da
   <article>
     {post.data.kicker && <p class="kicker article-kicker">{post.data.kicker}</p>}
     <h1>{post.data.title}</h1>
-    <p class="meta">by kdpan · {readMinutes} min read</p>
+    <p class="meta"><span>by kdpan · {readMinutes} min read</span><StageBadge stage={post.data.stage} /></p>
     <Content />
+
+    {backlinks.length > 0 && (
+      <aside class="backlinks" aria-label="Notes that link here">
+        <p class="backlinks-label">Notes that link here</p>
+        <ul>
+          {backlinks.map((b) => <li><a href={`/writing/${b.id}/`}>{b.title}</a></li>)}
+        </ul>
+      </aside>
+    )}
 
     <div class="article-actions" aria-label="Share and subscribe">
       <button type="button" class="action-pill" data-copy-link>Copy link</button>

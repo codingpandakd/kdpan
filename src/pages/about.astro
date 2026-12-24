@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import AgentStrip from '../components/AgentStrip.astro';
+import StageBadge from '../components/StageBadge.astro';
 ---
 <Base title="about" description="About kdpan: building with AI agents, learning AI engineering by building, teaching what he learns.">
   <h1>About</h1>
@@ -28,4 +29,20 @@ import AgentStrip from '../components/AgentStrip.astro';
     <li>Wiring my agents into the shared second brain, one at a time.</li>
     <li>Validating product ideas with research before code.</li>
   </ul>
+
+  <h2 id="garden">How this garden works</h2>
+  <p>
+    This site is a digital garden, not a feed. Notes get planted early and
+    tended over time, so instead of dates each one carries a growth stage:
+  </p>
+  <ul class="garden-legend">
+    <li><StageBadge stage="seedling" /><span>An early idea, still rough. It may change a lot.</span></li>
+    <li><StageBadge stage="budding" /><span>Worked through and useful, still being tended.</span></li>
+    <li><StageBadge stage="evergreen" /><span>Settled. I would stand behind it in a year.</span></li>
+  </ul>
+  <p style="margin-top:1.1rem">
+    Notes link to each other, and every article lists the notes that link back
+    to it. The panda in the margins is the curious reader asking the obvious
+    question out loud.
+  </p>
 </Base>

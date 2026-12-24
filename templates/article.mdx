@@ -3,6 +3,7 @@ title: "Question the reader is asking, in plain words"
 description: "One or two sentences. This is also the social preview text."
 date: 2026-01-01
 draft: true
+stage: seedling   # seedling | budding | evergreen (shown instead of dates)
 ---
 
 import Callout from '../../components/Callout.astro';
@@ -11,6 +12,9 @@ import Diagram from '../../components/Diagram.astro';
 import Stepper from '../../components/Stepper.astro';
 import NotThis from '../../components/NotThis.astro';
 import Quiz from '../../components/Quiz.astro';
+import PandaNote from '../../components/PandaNote.astro';
+import Predict from '../../components/Predict.astro';
+import Term from '../../components/Term.astro';
 
 <p class="lede">Hook: the problem, in one or two sentences.</p>
 
@@ -18,10 +22,16 @@ import Quiz from '../../components/Quiz.astro';
 
 ## The plain explanation
 
-Explain simply first. Diagram second, only if it teaches.
+<PandaNote mood="curious">The obvious question a friend would ask here?</PandaNote>
+
+Explain simply first. Define jargon inline with <Term def="One plain sentence.">a term</Term>. Diagram second, only if it teaches.
 
 <Diagram caption="What the reader should see in this picture." code={`flowchart LR
     A[Start] --> B[End]`} />
+
+<Predict question="Make the reader guess before you explain?"
+  options={[{ text: 'Tempting guess' }, { text: 'What really happens', ok: true }]}
+  answer="The reveal, in two sentences." />
 
 ## Walk through it
 
