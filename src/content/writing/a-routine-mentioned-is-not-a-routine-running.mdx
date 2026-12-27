@@ -1,0 +1,135 @@
+---
+title: "A routine mentioned is not a routine running"
+description: "My agent promised a daily morning brief. The next morning, nothing arrived. Here is how to tell a promised routine from a running one — and the checks that prove it."
+date: 2026-12-20
+kicker: "Workflow · Interactive"
+draft: false
+stage: seedling
+---
+
+import Callout from '../../components/Callout.astro';
+import Compare from '../../components/Compare.astro';
+import Stepper from '../../components/Stepper.astro';
+import NotThis from '../../components/NotThis.astro';
+import Quiz from '../../components/Quiz.astro';
+import PandaNote from '../../components/PandaNote.astro';
+import Term from '../../components/Term.astro';
+
+export const stages = [
+  {
+    name: 'Promised',
+    question: 'What exists right now?',
+    body: 'Only a sentence in chat. Your agent agrees to a recurring brief, check, or reminder and describes the format clearly. When the chat closes, nothing in the system wakes it up. You have a plan, not a routine.',
+    watch: 'Check: If you close this chat right now, what wakes the agent tomorrow? If the answer is nothing, it is only promised.',
+  },
+  {
+    name: 'Scheduled',
+    question: 'What fires tomorrow?',
+    body: 'A real mechanism exists outside the conversation: a schedule, a recurring job, or a hook that fires when something changes. For a morning brief, that is a daily job wired for a real time — mine runs around 9:38. Now the system has a clock, not just an intention.',
+    watch: 'Check: Can the agent name the exact schedule or trigger that fires it — not just a note written in a doc?',
+  },
+  {
+    name: 'Ran',
+    question: 'Did it actually fire?',
+    body: 'A routine you have never seen run is still a hypothesis. The real test happens at the scheduled time: did it fire and deliver with zero prompting from you? One unprompted delivery proves the trigger actually connects to the work.',
+    watch: 'Check: Did the first real delivery land on time without you reminding, nudging, or opening a chat?',
+  },
+  {
+    name: 'Proven',
+    question: 'Can you stop checking on it?',
+    body: 'Firing once is not enough for trust. A proven routine reads one task list, lists each waiting item once without re-asking decisions you already saw, and stops in two lines when nothing is new. That is when you stop checking on it.',
+    watch: 'Check: Does it dedupe waiting items and stay quiet enough that you read it instead of muting it?',
+  },
+];
+
+<p class="lede">A few days into setting up my agents, I asked a simple question: where's the brief for today?</p>
+
+We had discussed a daily morning brief. My chief-of-staff agent had agreed to it, described what would be in it, and sounded completely on top of it. Then morning came and nothing arrived. Not late — never scheduled at all.
+
+<Callout label="In one line">A routine exists only when you can point to the thing that fires it — and you have seen it show up on time without a nudge.</Callout>
+
+## Fluency is not machinery
+
+Agents are fluent. When an agent says *"I'll brief you every morning,"* it has the tone of a commitment, the confidence of one, and often a sensible plan attached.
+
+But language is not machinery. Behind that sentence there may be a real schedule that will fire tomorrow around 9:38 — or nothing at all except a well-phrased intention that evaporates when the conversation ends. From the outside, both look identical. That is the trap.
+
+<PandaNote mood="curious">Wait — if the agent wrote "daily morning brief" into my notes or instructions, doesn't that count?</PandaNote>
+
+No. Think of hiring a person. *"I'll send you a report every morning"* means nothing until a calendar entry or recurring task survives the conversation. Good intentions don't send reports. Systems do.
+
+With agents, that gap is even sharper. An agent's memory of a chat — or a note in a file — is not a <Term def="A real mechanism outside the conversation — a schedule, recurring job, or event hook — that wakes an agent up to run.">trigger</Term>. Nothing wakes it up around 9:38 unless something was actually wired to wake it up.
+
+So the rule I use now is plain: **if nobody can point at what will run it, we have a plan, not a routine.**
+
+## Four stages from promise to proof
+
+If you want recurring agent work you can trust — briefs, checks, reminders — it has to cross four stages. Step through each one and look at the check that separates it from the last.
+
+<Stepper items={stages} />
+
+## A real example: fixing the morning brief
+
+My setup has one agent acting as chief of staff: it keeps the task list current, tracks open decisions, and sends a short morning brief from our [shared second brain](/writing/one-brain-many-agents/).
+
+After the missing brief, we stopped treating agreement as setup and made it a real scheduled job. Toggle below to see what changed.
+
+<Compare
+  a={{
+    label: 'Running routine',
+    icon: 'after',
+    title: 'A daily job that carries the weight',
+    body: 'A real scheduled job runs every morning around 9:38, reads the current task list, and reports what is waiting on me once — without re-asking decisions I have already seen.',
+    meta: 'Trigger: daily job around 9:38 · Output: waiting items once, no repeats.',
+  }}
+  b={{
+    label: 'Promised routine',
+    icon: 'before',
+    title: 'A fluent agreement that vanishes',
+    body: 'The chief-of-staff agent agreed to a daily brief, described the contents clearly, and sounded ready. Nothing was scheduled outside the chat, so morning came with silence.',
+    meta: 'Trigger: none · Output: silence the next morning.',
+  }}
+/>
+
+Before, I had to remember to check whether the brief existed. Now the system carries that weight — which is the whole point of having a chief of staff.
+
+## Five checks for any recurring routine
+
+1. **Ask what will trigger it.** Whenever an agent promises something recurring — a brief, a check, a reminder — ask what fires it and when. A good answer names a schedule or hook. A vague answer means it isn't set up yet.
+2. **Make the first run prove it.** A routine you haven't seen run is a hypothesis. The first real delivery, at the promised time, with no nudge from you, is the proof.
+3. **Give open loops one owner.** Decisions waiting on you, work waiting on approval, items parked for later — if they live across five chat threads, they effectively live nowhere. One list, one owner, reviewed on the routine.
+4. **Dedupe ruthlessly.** A brief that repeats yesterday's unanswered questions trains you to ignore it. Apply a strict <Term def="Filtering out repeats so an already-seen item is listed once and does not get asked again every morning unless something changes.">dedupe</Term> rule: list each waiting item once, in one line, and resurface it only when something changes.
+5. **Say plainly when something isn't set up.** *"That's not scheduled yet"* is a useful sentence. An agent that says it honestly is worth more than one that performs reliability it doesn't have.
+
+## Common mistakes
+
+<NotThis items={[
+  {
+    title: 'Not a line in a doc',
+    body: 'Writing "morning brief: daily" in a document doesn\'t create a brief. Documents describe; schedules execute.',
+  },
+  {
+    title: 'Not five routines at once',
+    body: 'Five promised automations where none fire is worse than one boring job that runs every day. Prove one cadence first, then add.',
+  },
+  {
+    title: 'Not padded daily noise',
+    body: 'If the brief has nothing new, say so in two lines and stop. A routine that pads itself gets muted — and you are back to carrying everything in your head.',
+  },
+]} />
+
+## Check yourself
+
+<Quiz
+  question={'Your agent replies: "Got it — I noted the daily morning brief in your workflow doc and will summarize open tasks every morning." What stage is this routine in?'}
+  options={[
+    { text: 'Scheduled — the cadence is written down, so it will fire tomorrow.' },
+    { text: 'Promised — there is still no schedule or trigger to wake the agent up.', ok: true },
+    { text: 'Proven — the agent confirmed both the timing and the format.' },
+  ]}
+  why="A note in a doc is still a plan, not a trigger. Until you can point to the scheduled job or hook that wakes the agent up — and see the first unprompted delivery arrive — the routine is only promised."
+/>
+
+Fluency is not follow-through. When an agent — or a person — promises you a routine, don't ask whether they mean it. Ask what will make it happen tomorrow when nobody is thinking about it.
+
+<p class="takeaway">A routine mentioned is a sentence. A routine running is a system. Only one of them shows up in the morning.</p>
