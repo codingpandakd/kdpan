@@ -1,6 +1,6 @@
 ---
 title: "Inside an embedded payments platform, layer by layer"
-description: "Wiring a payment provider is the easy 20%. Here is how a payments platform works above the PSP — from mandates and terminals to dunning, bank feeds, and unit economics."
+description: "For SaaS product and engineering teams deciding whether to integrate a PSP or build a platform above it — from mandates and terminals to dunning, bank feeds, and gross margin."
 date: 2026-12-27
 kicker: "Payments · Interactive"
 draft: false
@@ -18,77 +18,81 @@ export const layers = [
   {
     name: 'Universal Payment UI & APIs',
     question: 'How do apps collect payment details safely?',
-    body: 'One reusable, hosted component embedded across studio software, member apps, web signup, and partner Open APIs. Product teams never touch raw card numbers — the platform isolates PCI scope, adapts rendered methods per country, runs strong customer authentication (3DS2), and captures legally valid mandate consent.',
+    body: 'One hosted component reused across studio software, member apps, web signup, and partner APIs. Product teams never touch raw card numbers — the platform keeps card data off your servers (PCI), shows local payment methods by country, handles bank security checks (3DS2), and captures valid mandate consent.',
     watchItems: ['PCI SAQ-A', 'Hosted Fields', '3DS2 / SCA', 'Open APIs'],
   },
   {
     name: 'POS & Unattended Terminals',
     question: 'How do physical sites take money?',
-    body: 'Front-desk readers serve attended sales; vending machines and self-service kiosks run unattended without staff nearby. The platform manages terminal fleet provisioning, pre-authorization with partial capture (so a failed dispense voids automatically instead of overcharging), and turns ancillary snacks or drinks into recurring high-frequency payment volume.',
+    body: 'Front-desk readers handle staffed sales; vending machines and kiosks run unattended. The platform manages terminals, holds a pre-authorized amount and captures only what dispensed (so a jammed drink cancels instead of overcharging), and turns small snack taps into steady volume.',
     watchItems: ['NEXO / Cloud API', 'Pre-auth + Partial Capture', 'Jam Reversal', 'Fleet Ops'],
   },
   {
     name: 'Core Domain & Event Bus',
     question: 'What sits above the PSP?',
-    body: 'A canonical domain model for payment intents, stored payment methods, recurring mandates, and standardized result events. Network tokens and card account updaters reduce passive churn when cards expire, while idempotency keys ensure a network retry never double-charges a member. Provider-specific codes stay trapped inside the adapter layer below.',
+    body: 'One shared model for payments, saved methods, mandates, and result events. Network tokens and card updaters keep subscriptions running when cards expire, while idempotency keys (unique request IDs) stop retries from double-charging. Provider error codes stay in the adapter layer below.',
     watchItems: ['Network Tokens', 'Account Updater', 'Mandates', 'Idempotency Keys'],
   },
   {
     name: 'Market-Agnostic Config',
     question: 'How do you expand without forks?',
-    body: 'Launching in a new country should be configuration, not a codebase fork. Settlement lags, mandate wording, cutoff calendars, fee rules, and supported payment methods live in capability registries keyed by legal entity and country — allowing UK, US, and Australian rollouts to run on the same core state machine.',
+    body: 'Launching in a new country should be config, not a code fork. Settlement delays, mandate wording, bank cutoffs, fee rules, and payment methods live in per-country config — so UK, US, and Australian rollouts run on the same core state machine.',
     watchItems: ['SEPA SDD', 'UK Bacs', 'US ACH', 'AU BECS / PayTo'],
   },
   {
     name: 'Downstream Effects Contract',
     question: 'What happens after a result arrives?',
-    body: 'Every payment result produces predictable, documented downstream state: membership contracts update, physical turnstile check-in either stays open, enters a grace period, or locks, the member app prompts self-service recovery, and signed webhooks notify partners and ERPs without forcing every consuming team to interpret raw bank codes.',
+    body: 'Every payment result drives clear changes: contracts update, the check-in turnstile stays open, enters grace, or locks, the member app asks the user to fix their payment, and signed webhooks notify partners and ERPs without exposing raw bank codes.',
     watchItems: ['Contracts', 'Check-in Turnstile', 'Member App', 'Signed Webhooks'],
   },
   {
     name: 'Dunning, Agencies & Banking',
     question: 'How does unpaid money get recovered?',
-    body: 'Most operational complexity lives after a payment fails. Smart dunning schedules retries around payday and return reason codes. A standardized, certified API hands exhausted dossiers to debt collection agencies and pulls back updates automatically. Meanwhile, bank connectivity ingests live feeds and statements so manual wire transfers halt dunning before a member is wrongly escalated.',
+    body: 'The hard work starts after a payment fails. Smart dunning retries around payday and bounce reason. When retries run out, a certified API sends the unpaid case to a collection agency and pulls updates back. Live bank feeds catch manual transfers so dunning stops before wrongful escalation.',
     watchItems: ['Smart Retries', 'Certified Agency API', 'PSD2 / XS2A', 'CAMT.053'],
   },
   {
     name: 'Payouts, Ledger & Margin',
     question: 'Where does the money actually land?',
-    body: 'A double-entry internal ledger reconciles every gross payment, scheme fee, interchange cost, refund, chargeback reserve, and return fee before executing sub-merchant payout runs. That exact same ledger powers the commercial KPIs: activations, total payment volume (TPV), blended take rate, and net margin.',
+    body: 'A double-entry ledger tracks every payment, card fee, refund, dispute reserve, and return fee before paying out each location. That same ledger drives activations, total payment volume (TPV), take rate, and gross margin.',
     watchItems: ['Sub-Merchant Netting', 'Reconciliation', 'Take Rate', 'Net Margin'],
   },
 ];
 
 <p class="lede">Most SaaS teams discover payments the same way: someone says <em>"just plug in a PSP."</em> Three markets, two mobile apps, a check-in turnstile, and ten thousand bounced debits later, you realize wiring the provider was only the easy 20% — the real product is <a class="ink-stamp" href="#platform-map">everything above that layer</a> and <a class="ink-stamp" href="#cascade">every state change after it</a>.</p>
 
-To keep this concrete, imagine a **multi-location membership and studio SaaS**: staff manage contracts in studio back-office software, members join on websites or mobile apps, tap into physical clubs through turnstiles, and buy drinks from unattended vending machines.
+This guide is for **SaaS product and engineering teams** deciding whether a direct integration with a Payment Service Provider (PSP) — like Adyen, Stripe, or Worldpay — is enough, or whether to build a payment platform layer above it, and what you sign up to own if you do.
 
-<Callout label="In one line">A checkout widget collects a payment. A payment platform turns slow, messy money movement into predictable state for the entire business.</Callout>
+To keep it concrete, picture a **multi-location membership and studio SaaS**: staff manage contracts in back-office software, members join on the web or in a mobile app, tap through physical club turnstiles, and buy drinks from unattended vending machines.
+
+<Callout label="In one line">A checkout widget collects a payment. A payment platform turns slow, messy money movement into predictable state across the whole business.</Callout>
 
 ## Above the PSP, not inside it
 
-A healthy embedded payments org draws one crisp boundary. A dedicated **Integration team** owns the low-level connectors to Payment Service Providers (PSPs) such as Adyen, Worldpay, or local bank acquirers: API versions, webhook signatures, settlement file parsing, and uptime. **Above that line** sits the payment platform itself — how payment methods, mandates, tokens, downstream business effects, money flows around the payment, and commercial economics fit together.
+Good embedded payments teams draw one clear line. An **Integration team** owns the low-level connectors to PSPs and local bank acquirers: API versions, webhook signatures, uptime, and parsing **settlement** files (the bank reports showing when money actually landed in your account).
+
+**Above that line** sits the payment platform itself: saved payment methods, **mandates** (a customer's legal permission to debit their bank account on a schedule), tokens, what changes in your product after a payment succeeds or fails, **dunning** (automated reminders, retries, and collections when a charge bounces), payouts, and margin.
 
 <Compare
   a={{
     label: 'Payment platform',
     icon: 'after',
     title: 'One contract above every PSP',
-    body: 'Every studio app, member app, web signup, vending terminal, and partner API talks to one reusable platform layer. Swapping a PSP, adding a new country scheme, or changing dunning policy happens inside configuration and adapters — never inside five consuming apps.',
+    body: 'Every studio app, member app, web signup, vending terminal, and partner API talks to one platform layer. Swapping a PSP, adding a country rail, or changing dunning rules happens in config and adapters — never across five apps.',
     meta: 'Result: predictable state, portable mandates, multi-PSP leverage, config-driven rollouts.',
   }}
   b={{
     label: 'PSP integration',
     icon: 'before',
     title: 'Point-to-point provider coupling',
-    body: 'Web checkout wires one SDK, the mobile app adds another, and the ERP polls raw provider webhooks. Every country launch forks business logic, PSP error codes leak straight into customer-facing UI, and migrating a single enterprise customer takes months of rewrite.',
-    meta: 'Result: brittle check-in access, duplicate dunning bugs, vendor lock-in.',
+    body: 'Web checkout wires one SDK, the mobile app adds another, and the ERP polls raw provider webhooks. Every country launch forks business logic, raw PSP errors leak into customer screens, and moving one large customer takes months of rewrite.',
+    meta: 'Result: broken check-in gates, duplicate dunning bugs, vendor lock-in.',
   }}
 />
 
 ## The seven layers of the platform
 
-The map below traces the full stack from customer surfaces down to the money flows around the payment. Notice the dashed bar along the bottom: the PSP adapters are the foundation the platform runs on, not the product surface that other teams couple to.
+The map below shows the full stack, from checkout screens down to payouts and margin. Notice the dashed bar at the bottom: PSP adapters are the foundation the platform runs on, not the API other product teams call.
 
 <PaymentPlatformMap group="payment-platform" />
 
@@ -98,17 +102,17 @@ Click any block on the map — or step through the list below — to see what ea
 
 ## Trace one payment result across the business
 
-Cards feel instant, so newcomers assume payments are synchronous request–response calls. Recurring bank debits shatter that assumption: a submission returns `HTTP 200`, the ledger expects settlement, and **three to five business days later** an asynchronous return code arrives (`AM04 Insufficient Funds`).
+Cards feel instant, so teams assume a payment finishes during the API call. Recurring bank debits break that assumption: the submission returns `HTTP 200`, the ledger expects settlement, and **three to five business days later** the bank sends back a bounce code (`AM04 Insufficient Funds`).
 
-The interactive graph below models how one **canonical payment result** ripples out through the platform. Switch between a soft decline, a manual bank-transfer match via Open Banking, and a clean recurring settlement — or click any individual service to inspect its exact state contract diff.
+The graph below traces how one **shared payment event** ripples across the business. Switch between a soft decline, a manual bank transfer matched via Open Banking, and a clean settlement — or click any service to inspect what changes in its data.
 
 <PaymentCascadeStage />
 
-Two design habits keep this blast radius calm. First, **decouple provider vocabulary from domain semantics**: downstream teams should never branch on a specific PSP's raw error string when they really care about `decline_class: "soft"`. Second, **make every reaction idempotent**: webhooks arrive late, duplicated, or out of order, so replaying the same event ID twice must leave invoices, turnstiles, and payout batches untouched.
+Two habits keep this blast radius calm. First, **hide provider codes behind shared meanings**: product teams should never branch on one PSP's raw error string when all they need is `decline_class: "soft"`. Second, **make every reaction idempotent** — meaning that if the same webhook arrives twice, late, or out of order, running it again leaves invoices, turnstiles, and payouts untouched.
 
 ## Market-agnostic by design
 
-The fastest way to break a payments platform is letting one country's quirk harden into core code. When a UK, US, or Australian team asks for support, the core state machine should stay identical while a capability config supplies the local rail's rules:
+The fastest way to break a payments platform is hard-coding one country's quirks into core code. When you expand to the UK, US, or Australia, the core state machine stays identical while country config supplies the local rail's rules:
 
 <div class="table-wrap">
   <table>
@@ -154,65 +158,140 @@ The fastest way to break a payments platform is letting one country's quirk hard
   </table>
 </div>
 
-International rollouts with enterprise customers rarely stall on API syntax — they stall on **operational readiness**. Working alongside Customer Success in the UK, US, and Australia means planning merchant KYB/KYC underwriting early, executing **bulk mandate migrations** so existing members do not have to re-sign, running controlled pilot clubs, and securing finance sign-off that payout statements match the legacy ledger down to the last cent.
+Country rollouts rarely stall on API code — they stall on **operations**: starting merchant checks (KYB — verifying the business before it can take live money) early, running **bulk mandate migrations** so existing members do not have to re-sign, testing with pilot clubs, and proving to finance that payout statements match the old ledger to the cent.
 
 ## The economics behind every swipe and debit
 
-A payments platform is not just shared plumbing — it is a core **revenue and margin line**. Product decisions only make sense when read through a linked four-step funnel:
+A payments platform is not just plumbing — it is a revenue and margin business. Four numbers decide whether it pays off:
 
-1. **Activations** — How many onboarded locations actually complete KYB underwriting and process their first live charge. Drop-off here is usually documentation friction, not price.
-2. **Total Payment Volume (TPV)** — Gross money flowing across every surface: recurring dues, signup checkouts, front-desk POS, and **unattended vending terminals**. Vending matters commercially because dozens of small taps per member per month compound volume on top of fixed subscriptions with minimal extra sales effort.
-3. **Revenue (Blended Take Rate)** — Total fee revenue earned per dollar or euro of TPV, combining percentage fees, fixed per-transaction fees, terminal rentals, and ancillary recovery fees.
-4. **Gross Margin** — What stays after paying Cost of Goods Sold (COGS): **interchange**, **card scheme fees**, **acquirer/PSP markup**, **fraud and chargeback losses**, and **Direct Debit return fees**.
+1. **Activations** — How many onboarded locations pass checks and take their first live charge. Drop-off here is usually paperwork, not price.
+2. **Total Payment Volume (TPV)** — Gross money flowing through recurring dues, web signups, front-desk readers, and **unattended vending terminals**. Vending stacks small daily taps on top of fixed subscriptions with no extra sales work.
+3. **Revenue (Blended Take Rate)** — Fee revenue earned per euro or dollar of TPV: percentage fees, per-transaction fees, terminal rentals, and recovery fees.
+4. **Gross Margin** — What stays after direct costs (COGS): **interchange** (the fee to the customer's bank), **card network fees** (Visa, Mastercard), **PSP processing fees**, **fraud and dispute losses**, and **Direct Debit return fees**.
 
-That math shapes how you prioritize. Before committing engineering quarters to a new payment method or country, a payments PM writes a concise business case: expected activation lift, addressable TPV, pricing structure (**IC++ pass-through** for large enterprise accounts seeking transparency vs. **blended pricing** for SMB simplicity), and payback period on certification or terminal hardware costs. Shipping the capability is only half the job — partnering with Sales and Marketing on packaging, migration playbooks, and enablement is what turns a launch into booked revenue.
+### Worked example: €1,000,000 of monthly TPV to gross margin (illustrative)
 
-## Guardrails, PSP diplomacy, and incident command
+To test whether a platform pays for itself, plug in **illustrative numbers** (not real company data) for one month of a European membership SaaS processing **€1,000,000 in TPV**: 80% via SEPA Direct Debit (**16,000** monthly dues averaging **€50** = **€800,000**) and 20% via cards (**10,000** signups, front-desk, and vending taps averaging **€20** = **€200,000**).
 
-Because every team touches money eventually — membership billing, online signup, front-desk POS, mobile app — the payments PM acts as the company's **platform counterpart**: reviewing new product concepts for platform fit early, before local workarounds calcify into production debt.
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Line item</th>
+        <th>Calculation (illustrative rates)</th>
+        <th>Monthly €</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Revenue · SEPA Direct Debit</strong></td>
+        <td>0.50% × €800,000 (€4,000) + 16,000 × €0.25 (€4,000)</td>
+        <td>€8,000</td>
+      </tr>
+      <tr>
+        <td><strong>Revenue · Cards</strong></td>
+        <td>1.50% × €200,000 (€3,000) + 10,000 × €0.10 (€1,000)</td>
+        <td>€4,000</td>
+      </tr>
+      <tr>
+        <td><strong>Gross Payment Revenue</strong></td>
+        <td>€8,000 + €4,000 (1.20% blended take rate)</td>
+        <td><strong>€12,000</strong></td>
+      </tr>
+      <tr>
+        <td>COGS · Card interchange</td>
+        <td>0.40% × €200,000 (EU consumer/commercial mix)</td>
+        <td>−€800</td>
+      </tr>
+      <tr>
+        <td>COGS · Card network fees</td>
+        <td>0.15% × €200,000 (€300) + 10,000 × €0.01 (€100)</td>
+        <td>−€400</td>
+      </tr>
+      <tr>
+        <td>COGS · PSP processing (cards)</td>
+        <td>0.10% × €200,000 (€200) + 10,000 × €0.06 (€600)</td>
+        <td>−€800</td>
+      </tr>
+      <tr>
+        <td>COGS · PSP processing (SEPA)</td>
+        <td>16,000 × €0.15 per debit</td>
+        <td>−€2,400</td>
+      </tr>
+      <tr>
+        <td>COGS · SEPA return fees</td>
+        <td>2.5% bounce rate (400 debits) × €3.50 (if absorbed)</td>
+        <td>−€1,400</td>
+      </tr>
+      <tr>
+        <td>COGS · Card fraud &amp; disputes</td>
+        <td>0.10% × €200,000</td>
+        <td>−€200</td>
+      </tr>
+      <tr>
+        <td><strong>Total Direct Costs (COGS)</strong></td>
+        <td>€800 + €400 + €800 + €2,400 + €1,400 + €200 (0.60% of TPV)</td>
+        <td><strong>−€6,000</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Gross Margin</strong></td>
+        <td>€12,000 − €6,000 (0.60% net take rate · 50.0% of revenue)</td>
+        <td><strong>€6,000</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-Together with engineering leadership, four architecture guardrails stay non-negotiable:
+Scale those numbers up and the build-versus-integrate line gets sharp. At **€1M/month (€12M/year) TPV**, a 0.60% net take rate yields **€72,000/year** in gross profit — not enough to fund a dedicated platform team, so a clean PSP integration wins. At **€10M/month (€120M/year) TPV**, the same math yields **€720,000/year**, enough to justify building above the PSP.
 
-- **Service contracts** — Versioned schemas with explicit backward compatibility so consuming apps and external partner Open APIs never break on silent field edits.
-- **Event semantics &amp; idempotency** — Clear state transitions (`pending → submitted → settled | failed | reversed`), single source of truth for status, and idempotency keys on every mutating call.
-- **Failure handling** — Distinguishing **soft declines** (insufficient funds, network timeout — safe to retry with backoff) from **hard declines** (closed account, stolen card — stop retrying and prompt the member immediately), backed by periodic reconciliation sweeps for silently dropped webhooks.
-- **Observability** — End-to-end correlation IDs spanning checkout → platform → PSP → ledger, real-time alerts when authorization rates dip by issuer or country, and automated ledger invariants verifying debits equal credits every hour.
+Look closely at the **€1,400/month** in SEPA return fees: when absorbed, bounces account for **23.3% of all direct costs** (`€1,400 / €6,000`). Cutting the bounce rate from 2.5% to 1.5% with smart dunning (160 fewer bounces per €1M TPV) saves **€560/month** — **€6,720/year** per €1M monthly TPV, or **€67,200/year** at €10M/month. That is how you weigh any new rail, country, or pricing model (**blended pricing** — one flat rate for smaller accounts — versus **IC++**, which passes through underlying card fees plus a fixed markup for large accounts): check the volume, check payback on certification or terminals, and make sure Sales can price and migrate customers cleanly.
 
-Beyond internal teams sits the **strategy-versus-pressure balancing act**. Externally, you represent the platform to PSPs like Adyen and Worldpay — negotiating roadmap alignment, scheme updates, dispute tooling, and multi-PSP resilience without letting one provider dictate your domain model. Internally, Sales and key accounts inevitably push for bespoke exceptions to close deals. Holding a clear product line means translating urgent requests into *platformizable configuration* rather than one-off snowflakes.
+## Guardrails, PSP trade-offs, and live incidents
 
-And when money stops moving during a live **payment incident or key-account escalation**, the PM steps straight into ownership: trace the root cause across services instead of pointing at the PSP first, execute containment (reroute traffic, pause broken retry loops, hold wrongful dunning), send crisp plain-language updates to affected customers and account managers, and land a structural fix so the same failure class cannot repeat.
+Almost every team touches money eventually — billing, signup, front-desk POS, mobile. Someone has to review new payment features early, before local hacks harden into debt.
+
+Four guardrails keep the platform safe:
+
+- **Versioned contracts** — Backward-compatible schemas so internal apps and partner APIs never break on a silent field change.
+- **Clear states &amp; idempotency** — One source of truth for status (`pending → submitted → settled | failed | reversed`), plus an idempotency key on every write call so retries cannot double-charge.
+- **Failure handling** — Separate **soft declines** (insufficient funds, timeout — safe to retry later) from **hard declines** (closed account, stolen card — stop retrying and prompt the member for a new method), backed by scheduled sweeps to catch dropped webhooks.
+- **Observability** — One trace ID from checkout through the PSP to the ledger, alerts when approval rates drop by bank or country, and hourly ledger checks verifying debits equal credits.
+
+The hardest part is pressure from both sides. Outside, you push PSPs like Adyen and Worldpay for roadmap fixes, card-network updates, and backup routing without letting one vendor dictate your data model. Inside, Sales and large accounts ask for custom exceptions to close deals. Say yes to the need, not the hack: turn recurring asks into config instead of one-off branches.
+
+When payments break in production, own the incident directly: trace the bug across your own services before blaming the PSP, stop the bleeding (reroute traffic, pause broken retries, hold wrongful dunning), send plain updates to customers, and fix the root cause.
 
 ## Deterministic core, agentic edges
 
-Working AI-native in payments starts with knowing **where not to put a language model**. Probabilistic generation has no place inside the double-entry ledger, idempotency enforcement, authorization routing math, or payout netting. Those paths stay strictly deterministic, audited, and unit-tested.
+Using AI well in payments starts with knowing **where not to put a model**. Never put probabilistic output inside the double-entry ledger, idempotency checks, payment routing, or payout math. Keep those strictly deterministic, audited, and tested.
 
-Everywhere *around* that core, agentic workflows strip away enormous operational load:
+Around that core, AI agents cut real manual work:
 
-- **Specs &amp; interactive prototypes** — Turning complex scheme rules or checkout edge cases into clickable HTML prototypes and crisp state-transition specs in minutes so engineers, compliance, and Customer Success align before a sprint starts.
-- **Auth-rate &amp; margin analysis** — Querying declined BIN ranges, issuer response spikes, and return-fee drift across regions to spot recoverable basis points long before a monthly finance close.
-- **Incident triage** — Pulling correlated traces, webhook timelines, and recent config changes across multiple services into a single first-pass root-cause brief while humans run customer communication.
-- **Certification &amp; fuzzy remittance matching** — Pre-validating debt-collection agency payloads against partner certification rules, and flagging ambiguous free-text bank transfer references from PSD2/CAMT.053 feeds for quick human sign-off rather than manual spreadsheet digging.
+- **Specs &amp; prototypes** — Turn local scheme rules and checkout edge cases into clickable prototypes and state specs in minutes, so engineering, compliance, and support agree before building.
+- **Approval-rate &amp; margin checks** — Scan declined banks, response spikes, and rising return fees by country to catch leaks weeks before the monthly finance close.
+- **Incident triage** — Pull traces, webhook logs, and recent config changes across services into one first-pass summary while humans handle customer updates.
+- **Agency checks &amp; messy bank transfers** — Validate debt-collection files against partner rules before sending, and flag unclear free-text bank transfer references from bank statement feeds (PSD2 / CAMT.053) for fast human sign-off instead of spreadsheet hunting.
 
-The principle is simple: **deterministic rails move the money; agents compress the friction around them.**
+The rule is simple: **deterministic code moves the money; agents remove the friction around it.**
 
 ## Three easy misunderstandings
 
 <NotThis items={[
-  { title: 'Not just a PSP integration', body: 'PSP connectors handle wire protocols and uptime. The platform owns reusable checkout UI, tokenization, market rules, downstream contracts, dunning, bank feeds, payouts, and margin.' },
-  { title: 'Not final on HTTP 200', body: 'In recurring bank debits like SEPA, Bacs, and ACH, a successful submission only means the instruction entered the pipe. Settlement — or reversal — can arrive days or weeks later.' },
-  { title: 'Not an AI-run ledger', body: 'Use agents to accelerate specs, anomaly hunting, incident triage, and fuzzy remittance drafts. Keep ledger math, retries, idempotency, and payout netting 100% deterministic.' },
+  { title: 'Not just a PSP integration', body: 'PSP connectors handle API calls and uptime. The platform owns shared checkout UI, tokens, country rules, downstream contracts, dunning, bank feeds, payouts, and margin.' },
+  { title: 'Not final on HTTP 200', body: 'In recurring bank debits like SEPA, Bacs, and ACH, a 200 response only means the instruction entered the pipe. Settlement — or a bounce — can arrive days or weeks later.' },
+  { title: 'Not an AI-run ledger', body: 'Use agents for specs, anomaly checks, incident triage, and matching messy bank transfers. Keep ledger math, retries, idempotency, and payouts 100% deterministic.' },
 ]} />
 
 ## Check yourself
 
 <Quiz
-  question="A key UK enterprise customer wants to launch four weeks faster. The Member App team proposes wiring a local Bacs provider directly inside the mobile app, bypassing the payment platform. What breaks first?"
+  question="A large UK customer wants to launch four weeks faster. The Member App team proposes wiring a local Bacs provider directly inside the mobile app, bypassing the payment platform. What breaks first?"
   options={[
-    { text: 'Nothing major — as long as the mobile app displays a success message when the mandate is signed.' },
-    { text: 'Canonical events, check-in grace rules, dunning, bank-feed matching, and payouts all drift out of sync — turning one country launch into permanent fork debt.', ok: true },
-    { text: 'Only the settlement speed slows down by one extra banking day.' },
+    { text: 'Nothing major — as long as the mobile app shows a success message when the mandate is signed.' },
+    { text: 'Shared events, check-in grace rules, dunning, bank-feed matching, and payouts all drift out of sync — leaving you with a permanent one-country fork.', ok: true },
+    { text: 'Only settlement slows down by one extra banking day.' },
   ]}
-  why="Bypassing the platform core splits the source of truth: dunning cannot see Bacs returns, turnstiles miss grace periods, manual bank transfers fail to halt collections, and future UK customers inherit two incompatible paths."
+  why="Bypassing the platform core splits the source of truth: dunning cannot see Bacs returns, turnstiles miss grace periods, manual bank transfers fail to stop collections, and future UK customers inherit two incompatible paths."
 />
 
-<p class="takeaway">Great payments platforms feel boring from the outside — and that calm is earned by drawing a clean line above the PSP, treating every country as configuration, guarding the money flows around the payment, and knowing exactly where determinism ends and leverage begins.</p>
+<p class="takeaway">Great payments platforms feel boring from the outside. You earn that calm by drawing a clean line above the PSP, treating each country as config, checking the margin math before you build, and keeping money movement strictly deterministic.</p>
