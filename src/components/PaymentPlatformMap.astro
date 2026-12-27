@@ -1,0 +1,183 @@
+---
+// Interactive 7-layer embedded payments architecture map + non-interactive PSP
+// Integration Layer foundation bar. Clicking any layer highlights it, pulses its
+// connector wires, and syncs with the Stepper below via `group`.
+const { group = 'payment-platform' } = Astro.props;
+---
+<figure class="arch-figure ink-grain-surface" id="platform-map" data-payment-map data-group={group}>
+  <svg viewBox="0 0 680 412" role="img" aria-label="Interactive 7-layer diagram of an embedded payments platform sitting above the PSP integration layer">
+    <defs>
+      <filter id="kd-map-ink" x="-8%" y="-12%" width="116%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.04" numOctaves="2" seed="11" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+
+    <!-- Connector wires (base hairline + traveling spark overlay) -->
+    <g class="map-wires" fill="none">
+      <!-- 01 UI/APIs -> 03 Core Domain -->
+      <path class="map-wire" data-edges="0,2" d="M116 92 V140" />
+      <path class="map-spark" data-edges="0,2" pathLength="1" d="M116 92 V140" />
+
+      <!-- 02 POS/Terminals -> 03 Core Domain -->
+      <path class="map-wire" data-edges="1,2" d="M510 92 V112 H178 V140" />
+      <path class="map-spark" data-edges="1,2" pathLength="1" d="M510 92 V112 H178 V140" />
+
+      <!-- 03 Core Domain -> 04 Market Config -->
+      <path class="map-wire" data-edges="2,3" d="M218 172 H238" />
+      <path class="map-spark" data-edges="2,3" pathLength="1" d="M218 172 H238" />
+
+      <!-- 04 Market Config -> 05 Downstream Contract -->
+      <path class="map-wire" data-edges="3,4" d="M442 172 H462" />
+      <path class="map-spark" data-edges="3,4" pathLength="1" d="M442 172 H462" />
+
+      <!-- 03 Core Domain -> 06 Dunning/Banking -->
+      <path class="map-wire" data-edges="2,5" d="M116 204 V250" />
+      <path class="map-spark" data-edges="2,5" pathLength="1" d="M116 204 V250" />
+
+      <!-- 05 Downstream Contract -> 06 Dunning/Banking -->
+      <path class="map-wire" data-edges="4,5" d="M524 204 V222 H246 V250" />
+      <path class="map-spark" data-edges="4,5" pathLength="1" d="M524 204 V222 H246 V250" />
+
+      <!-- 05 Downstream Contract -> 07 Payouts/Ledger -->
+      <path class="map-wire" data-edges="4,6" d="M564 204 V250" />
+      <path class="map-spark" data-edges="4,6" pathLength="1" d="M564 204 V250" />
+
+      <!-- 06 Dunning/Banking <-> 07 Payouts/Ledger -->
+      <path class="map-wire" data-edges="5,6" d="M326 282 H354" />
+      <path class="map-spark" data-edges="5,6" pathLength="1" d="M326 282 H354" />
+
+      <!-- Subtle dashed boundary connectors down to PSP Integration Layer -->
+      <path d="M170 314 V346" stroke="#b9b7ac" stroke-width="1.2" stroke-dasharray="3 3" />
+      <path d="M510 314 V346" stroke="#b9b7ac" stroke-width="1.2" stroke-dasharray="3 3" />
+    </g>
+
+    <!-- Band labels (rendered after wires with white stroke halo so wires break cleanly behind text) -->
+    <text x="14" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#6f6e69" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">CHANNELS &amp; TERMINALS</text>
+    <text x="14" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#6f6e69" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">THE PLATFORM CORE (ABOVE THE PSP)</text>
+    <text x="14" y="240" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#6f6e69" paint-order="stroke" stroke="#ffffff" stroke-width="7" stroke-linejoin="round">MONEY FLOWS AROUND THE PAYMENT</text>
+
+    <!-- Band 1: Channels & Terminals (01, 02) -->
+    <g class="arch-node" data-node="0" role="button" tabindex="0" aria-pressed="true">
+      <rect x="14" y="30" width="312" height="62" rx="10" />
+      <text class="arch-num" x="30" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#1d7a4f">01</text>
+      <text x="54" y="54" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Universal Payment UI &amp; APIs</text>
+      <text class="arch-sub" x="30" y="75" font-size="11.5">Studio app, member app, web &amp; partners</text>
+    </g>
+
+    <g class="arch-node" data-node="1" role="button" tabindex="0" aria-pressed="false">
+      <rect x="354" y="30" width="312" height="62" rx="10" />
+      <text class="arch-num" x="370" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">02</text>
+      <text x="394" y="54" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">POS &amp; Unattended Terminals</text>
+      <text class="arch-sub" x="370" y="75" font-size="11.5">Front-desk readers, vending &amp; kiosks</text>
+    </g>
+
+    <!-- Band 2: The Platform Core (03, 04, 05) -->
+    <g class="arch-node" data-node="2" role="button" tabindex="0" aria-pressed="false">
+      <rect x="14" y="140" width="204" height="64" rx="10" />
+      <text class="arch-num" x="28" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">03</text>
+      <text x="50" y="164" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500">Core Domain &amp; Events</text>
+      <text class="arch-sub" x="28" y="185" font-size="11">Methods, mandates, tokens</text>
+    </g>
+
+    <g class="arch-node" data-node="3" role="button" tabindex="0" aria-pressed="false">
+      <rect x="238" y="140" width="204" height="64" rx="10" />
+      <text class="arch-num" x="252" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">04</text>
+      <text x="274" y="164" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500">Market-Agnostic Config</text>
+      <text class="arch-sub" x="252" y="185" font-size="11">SEPA, Bacs, ACH, PayTo</text>
+    </g>
+
+    <g class="arch-node" data-node="4" role="button" tabindex="0" aria-pressed="false">
+      <rect x="462" y="140" width="204" height="64" rx="10" />
+      <text class="arch-num" x="476" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">05</text>
+      <text x="498" y="164" font-family="Newsreader Variable, Georgia, serif" font-size="15" font-weight="500">Downstream Contract</text>
+      <text class="arch-sub" x="476" y="185" font-size="11">Contracts, gate, app, hooks</text>
+    </g>
+
+    <!-- Band 3: Money Flows Around the Payment (06, 07) -->
+    <g class="arch-node" data-node="5" role="button" tabindex="0" aria-pressed="false">
+      <rect x="14" y="250" width="312" height="64" rx="10" />
+      <text class="arch-num" x="30" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">06</text>
+      <text x="54" y="274" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Dunning, Agencies &amp; Banking</text>
+      <text class="arch-sub" x="30" y="295" font-size="11.5">Smart retries, agency API, PSD2 / XS2A</text>
+    </g>
+
+    <g class="arch-node" data-node="6" role="button" tabindex="0" aria-pressed="false">
+      <rect x="354" y="250" width="312" height="64" rx="10" />
+      <text class="arch-num" x="370" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6f6e69">07</text>
+      <text x="394" y="274" font-family="Newsreader Variable, Georgia, serif" font-size="15.5" font-weight="500">Payouts, Ledger &amp; Margin</text>
+      <text class="arch-sub" x="370" y="295" font-size="11.5">Settlement runs, reconciliation, KPIs</text>
+    </g>
+
+    <!-- Foundation ownership boundary (non-interactive) -->
+    <g class="arch-foundation" aria-hidden="true">
+      <rect x="14" y="346" width="652" height="54" rx="10" />
+      <text x="340" y="369" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.2" fill="#6f6e69">PSP INTEGRATION LAYER (INTEGRATION TEAM)</text>
+      <text x="340" y="388" text-anchor="middle" font-family="Newsreader Variable, Georgia, serif" font-size="13.5" fill="#4a4945">Adyen · Worldpay · Local Acquirers &amp; Bank Rails</text>
+    </g>
+  </svg>
+  <figcaption>
+    Seven layers owned by the payments platform sit above the dashed integration boundary. Click any block — or step through below — to light up its connections.
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-payment-map]').forEach((root) => {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const nodes = Array.from(root.querySelectorAll('[data-node]'));
+    const wires = Array.from(root.querySelectorAll('.map-wire'));
+    const sparks = Array.from(root.querySelectorAll('.map-spark'));
+    const group = root.dataset.group;
+
+    const updateWires = (index, pulse = true) => {
+      wires.forEach((w) => {
+        const edges = (w.dataset.edges || '').split(',').map(Number);
+        w.classList.toggle('is-active', edges.includes(index));
+      });
+      sparks.forEach((s) => {
+        const edges = (s.dataset.edges || '').split(',').map(Number);
+        const match = edges.includes(index);
+        s.classList.remove('is-firing');
+        if (match && pulse) {
+          void s.getBoundingClientRect();
+          s.classList.add('is-firing');
+        }
+      });
+    };
+
+    const highlight = (index, broadcast = true, pulse = true) => {
+      nodes.forEach((n) => {
+        const active = Number(n.dataset.node) === index;
+        n.setAttribute('aria-pressed', String(active));
+      });
+      updateWires(index, pulse);
+      if (broadcast && group) {
+        window.dispatchEvent(new CustomEvent('kdpan:step', { detail: { group, index, source: root } }));
+      }
+    };
+
+    // Highlight layer 01 connectors quietly on initial paint
+    updateWires(0, false);
+
+    nodes.forEach((node) => {
+      const idx = Number(node.dataset.node);
+      node.addEventListener('click', () => highlight(idx, true, true));
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          highlight(idx, true, true);
+        }
+      });
+    });
+
+    if (group) {
+      window.addEventListener('kdpan:step', (e) => {
+        if (e.detail && e.detail.group === group && e.detail.source !== root) {
+          highlight(e.detail.index, false, true);
+        }
+      });
+    }
+  });
+</script>
