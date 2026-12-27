@@ -9,6 +9,12 @@ const cards = {
   default: ['kdpan', 'Building with AI agents, in public. Teaching what I learn.', 'KDPAN · PERSONAL SITE'],
   'one-brain-many-agents': ['One brain, many agents', 'Stop re-explaining yourself to every AI tool.', 'KDPAN · WORKFLOW'],
   'agent-platform-2027': ['The agent platform of 2027', 'Explained simply, layer by layer.', 'KDPAN · SYSTEMS'],
+  'embedded-payments-platform': [
+    'Inside an embedded payments platform',
+    'Mandates, terminals, dunning, bank feeds, and margin — layer by layer.',
+    'KDPAN · PAYMENTS',
+    'Visual essays on systems & product',
+  ],
 };
 const el = (type, style, children) => ({ type, props: { style, children } });
 
@@ -26,7 +32,7 @@ const pandaRawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="
 const pandaPngUri = `data:image/png;base64,${new Resvg(pandaRawSvg, { fitTo: { mode: 'width', value: 112 } }).render().asPng().toString('base64')}`;
 
 mkdirSync('public/og', { recursive: true });
-for (const [slug, [title, sub, kicker]] of Object.entries(cards)) {
+for (const [slug, [title, sub, kicker, footerTag = 'Visual essays on AI agents']] of Object.entries(cards)) {
   const svg = await satori(
     el('div', {
       width: 1200,
@@ -65,7 +71,7 @@ for (const [slug, [title, sub, kicker]] of Object.entries(cards)) {
         color: '#6f6e69',
       }, [
         el('div', {}, 'kdpan.pages.dev'),
-        el('div', { color: '#1d7a4f' }, 'Visual essays on AI agents'),
+        el('div', { color: '#1d7a4f' }, footerTag),
       ]),
     ]),
     { width: 1200, height: 630, fonts: [{ name: 'Newsreader', data: font, weight: 500, style: 'normal' }] },

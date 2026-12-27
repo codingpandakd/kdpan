@@ -1,0 +1,21 @@
+---
+// Interactive halftone ink-comet propagation diagram showing how one canonical
+// payment result fans out across ledger, dunning, payouts, access, webhooks,
+// studio software, turnstiles, and debt-collection APIs.
+---
+<figure class="figure cascade-figure ink-grain-surface" id="cascade">
+  <div class="cascade-mount" data-payment-cascade></div>
+  <figcaption>
+    Stippled graphite tracks show possible downstream paths; halftone emerald comets fire only along services affected by the chosen event. Switch scenarios or tap any service node to inspect the canonical contract diff below.
+  </figcaption>
+</figure>
+
+<script>
+  import { createStateChangeGraph, PAYMENT_CASCADE_PRESET } from '../lib/payment-cascade.js';
+
+  document.querySelectorAll('[data-payment-cascade]').forEach((el) => {
+    if (el.dataset.bound === '1') return;
+    el.dataset.bound = '1';
+    createStateChangeGraph(el, PAYMENT_CASCADE_PRESET);
+  });
+</script>
