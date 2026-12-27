@@ -15,6 +15,11 @@ const cards = {
     'KDPAN · PAYMENTS',
     'Visual essays on systems & product',
   ],
+  'a-routine-mentioned-is-not-a-routine-running': [
+    'A routine mentioned is not a routine running',
+    'How to tell a promised agent routine from a running one — and prove it.',
+    'KDPAN · WORKFLOW',
+  ],
 };
 const el = (type, style, children) => ({ type, props: { style, children } });
 
@@ -37,6 +42,7 @@ for (const [slug, [title, sub, kicker, footerTag = 'Visual essays on AI agents']
     el('div', {
       width: 1200,
       height: 630,
+      boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
       backgroundColor: '#fffcf0',
@@ -64,7 +70,7 @@ for (const [slug, [title, sub, kicker, footerTag = 'Visual essays on AI agents']
         alignItems: 'center',
         justifyContent: 'space-between',
         width: 1040,
-        marginTop: 112,
+        marginTop: 'auto',
         paddingTop: 22,
         borderTop: '1px solid #e6e4d9',
         fontSize: 24,
